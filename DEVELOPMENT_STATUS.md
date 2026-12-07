@@ -1,0 +1,20 @@
+# DevVault development checkpoint
+
+The owner confirmed 0003_vault on the two installed databases. Source and disposable database testing reached 0015_dependency_inventory. No installed database was restored or migrated during this run.
+
+| Phase | Verified or implemented | Remaining acceptance evidence |
+|---|---|---|
+| 1 | Native setup.bat in a fresh checkout and Python environment, locked npm install, build, migrations, same-origin serving and two restarts | Independent Windows 10/11 workstation installation |
+| 2 | Local single-owner enrollment logic, browser login, MFA replay/CSRF enforcement, two-step authenticator replacement, password change, recovery, revocation, configurable idle policy, and browser Security settings regression (preferences, owner profile, recent events, password mismatch validation, WCAG check) | Physical authenticator scan |
+| 3 | Envelope encryption, field-preserving edits, project/expiry metadata, rotation, recovery, auto-hide, archive controls, and browser vault key rotation via UI (confirm dialog, auto-lock, old offline recovery key rejection, post-rotation credential reveal) | Independent security review |
+| 4 | Typed custom fields, project relationships/tags, project history, linked record sections, category-specific forms, optimistic concurrency, and backend category/common-field validation (URLs, dates, currency, cost, Data entry counts, AI/ML metrics) | Full manual UI interaction audit across all 12 categories |
+| 5 | Catalog CRUD and many-to-many relationships, linked credentials UI, validated field types with unit tests, allowlisted PostgreSQL connection test verified against an allowlisted disposable server | Broader manual catalog interaction audit |
+| 6 | Fourteen manifest formats, local bounded read-only scanner with multi-framework/route/marker/exclusion fixtures, reviewed dependency imports, public GitHub discovery/import, duplicate checks, framework and static route detection, activity/tree and text-only README view | Private GitHub account verification (requires owner authorization) |
+| 7 | Task/document CRUD, versioning, checklist, recurring maintenance, deployments, calendar/Kanban and encrypted attachment upload/download | Live OS/browser notification delivery across Windows/browser environments |
+| 8 | Real aggregates, dashboard search and sortable results, interactive chart, calendar tests, centralized Design System (`theme.css` + modular `style.css`), command palette, 5-viewport Light/Dark WCAG 2.2 AA `axe-core` audit (45 checks, 0 violations, 0 overflow), and sixteen allowlisted CSV/Excel/PDF reports | Independent end-user usability walkthrough |
+| 9 | Chunked authenticated backup and restore, compatible legacy reading, protected scheduled backup exercised through Windows Task Scheduler, retention, pre-restore backup and permissions verification | Independent replacement-machine rehearsal |
+| 10 | Real PostgreSQL, Edge/Playwright, 5-viewport WCAG 2.2 AA audit, 10,000-row query performance benchmark, Pytest (53), Vitest (4), production build, dependency audits and source scan | Installed database revision check/migration, fresh Windows 10/11 install, private GitHub verification, replacement-machine restore, and independent security review |
+
+Latest regression on the updated production build (37.90s): 53 Pytest tests and 4 Vitest tests passed, plus 45/45 multi-viewport (`1280x720`, `1440x900` Light+Dark, `1920x1080`, `768x1024`, `390x844`) WCAG 2.2 AA and overflow checks passed with 0 findings. Production frontend build passed (`dist/assets/index-*.css` 7.92 kB gzip, `dist/assets/index-*.js` 93.48 kB gzip, `Dashboard-*.js` 74.74 kB gzip, `TrendChart-*.js` 123.78 kB gzip).
+
+Next exact action: Obtain owner credentials/confirmation for installed `devvault`/`devvault_test` revision check and migration, plus external acceptance gates (private GitHub account, fresh Windows 10/11 workstation install, replacement-machine restore, physical authenticator scan, independent security review) before `v1.0.0` release. Development build only.
