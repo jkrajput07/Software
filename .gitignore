@@ -1,11 +1,26 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+
+# Local SQLite database & vault data
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+/data/*.sqlite*
+
+# Environment
 .env
-.env.*
-!.env.example
-.venv*/
-__pycache__/
-.pytest_cache/
-node_modules/
-dist/
-.runtime/
-backups/
-*.log
+.env.local
+.env.*.local
+
+# Testing & logs
+/coverage
+/.pytest_cache
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
