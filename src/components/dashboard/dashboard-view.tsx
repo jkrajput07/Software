@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   Activity,
+  AlertOctagon,
+  AlertTriangle,
   ArrowUpRight,
   CheckCircle2,
   Clock,
@@ -19,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import type { AuditLogRow } from "@/db/schema";
+import type { ExpirySummary } from "@/lib/expiry";
 
 interface DashboardViewProps {
   workspaceName: string;
@@ -29,6 +32,12 @@ interface DashboardViewProps {
     passwords: number;
     customFields: number;
   };
+  websiteBreakdown: {
+    live: number;
+    staging: number;
+    localhost: number;
+  };
+  expirySummary: ExpirySummary;
   security: {
     autoLockMinutes: number;
     remainingRecoveryCodes: number;
@@ -37,7 +46,10 @@ interface DashboardViewProps {
   recentAudit: AuditLogRow[];
 }
 
-const AUDIT_LABELS: Record<string, { label: string; tone: "emerald" | "amber" | "indigo" | "zinc" }> = {
+const AUDIT_LABELS: Record<
+  string,
+  { label: string; tone: "emerald" | "amber" | "indigo" | "zinc" }
+> = {
   VAULT_INITIALIZED: { label: "Vault & MFA Initialized", tone: "emerald" },
   VAULT_SETUP_STARTED: { label: "Vault Setup Initiated", tone: "indigo" },
   LOGIN_PASSWORD_OK: { label: "Master Password Verified", tone: "zinc" },
@@ -48,11 +60,16 @@ const AUDIT_LABELS: Record<string, { label: string; tone: "emerald" | "amber" | 
   SESSION_LOCKED: { label: "Vault Session Locked", tone: "indigo" },
   SESSION_LOGOUT: { label: "Operator Signed Out", tone: "zinc" },
   SETTINGS_UPDATED: { label: "Security Policy Updated", tone: "indigo" },
+  WEBSITE_CREATED: { label: "Website Added to Vault", tone: "emerald" },
+  WEBSITE_UPDATED: { label: "Website & Secrets Updated", tone: "indigo" },
+  WEBSITE_DELETED: { label: "Website Removed from Vault", tone: "amber" },
 };
 
 export function DashboardView({
   workspaceName,
   kpis,
+  websiteBreakdown,
+  expirySummary,
   security,
   recentAudit,
 }: DashboardViewProps) {
@@ -84,14 +101,36 @@ export function DashboardView({
     }
   }
 
+  const websiteSubtitle =
+    kpis.websites > 0
+      ? `${websiteBreakdown.live} Live • ${websiteBreakdown.staging} Staging • ${websiteBreakdown.localhost} Local`
+      : "Domains, hosting & SSL endpoints";
+
   const kpiCards = [
     {
       title: "Websites",
       value: kpis.websites,
-      subtitle: "Domains, hosting & SSL endpoints",
+      subtitle: websiteSubtitle,
       href: "/websites",
       icon: Globe,
-      badge: "Inventory",
+      badge: "Phase 2 Active",
+      expiryPill:
+        expirySummary.expiredCount > 0
+          ? {
+              text: `${expirySummary.expiredCount} Expired`,
+              cls: "border-red-500/35 bg-red-500/12 text-red-700 dark:text-red-300",
+            }
+          : expirySummary.expiringSoonCount > 0
+            ? {
+                text: `${expirySummary.expiringSoonCount} Expiring`,
+                cls: "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300",
+              }
+            : kpis.websites > 0
+              ? {
+                  text: "Expiries OK",
+                  cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                }
+              : null,
     },
     {
       title: "Software Assets",
@@ -100,6 +139,7 @@ export function DashboardView({
       href: "/software",
       icon: Package,
       badge: "Licensing",
+      expiryPill: null,
     },
     {
       title: "Data Entries",
@@ -108,6 +148,7 @@ export function DashboardView({
       href: "/data-entry",
       icon: Database,
       badge: "Operations",
+      expiryPill: null,
     },
     {
       title: "Password Vault",
@@ -116,6 +157,7 @@ export function DashboardView({
       href: "/passwords",
       icon: KeyRound,
       badge: "Encrypted",
+      expiryPill: null,
     },
   ];
 
@@ -125,7 +167,7 @@ export function DashboardView({
       <div className="flex flex-col gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-white/[0.08]">
         <div>
           <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-            Enterprise Control Center • Phase 1 Ready
+            Enterprise Control Center • Phase 2 Active
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             {workspaceName}
@@ -167,7 +209,19 @@ export function DashboardView({
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition group-hover:border-indigo-500/40 group-hover:bg-indigo-500/10 group-hover:text-indigo-600 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-300 dark:group-hover:text-indigo-400">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <ArrowUpRight className="h-4 w-4 text-zinc-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-600 dark:text-zinc-600 dark:group-hover:text-zinc-300" />
+                  <div className="flex items-center gap-1.5">
+                    {card.expiryPill && (
+                      <span
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                          card.expiryPill.cls,
+                        )}
+                      >
+                        {card.expiryPill.text}
+                      </span>
+                    )}
+                    <ArrowUpRight className="h-4 w-4 text-zinc-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-600 dark:text-zinc-600 dark:group-hover:text-zinc-300" />
+                  </div>
                 </div>
 
                 <div className="mt-5">
@@ -192,6 +246,97 @@ export function DashboardView({
         </div>
       </section>
 
+      {/* Domain & API/SSL Expiry Alerts KPI Panel */}
+      <section
+        aria-label="Website Expiry Alerts"
+        data-testid="dashboard-expiry-alerts"
+        className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-white/[0.08] dark:bg-[#111113]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {expirySummary.expiredCount > 0 ? (
+              <AlertOctagon className="h-4 w-4 text-red-500" />
+            ) : expirySummary.expiringSoonCount > 0 ? (
+              <AlertTriangle className="h-4 w-4 text-amber-500" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            )}
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              Domain &amp; API/SSL Expiry Monitor
+            </h3>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-red-700 dark:text-red-300">
+              {expirySummary.expiredCount} Expired
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-700 dark:text-amber-300">
+              {expirySummary.expiringSoonCount} Expiring ≤30d
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+              {expirySummary.healthyCount} Healthy
+            </span>
+            <Link
+              href={expirySummary.totalAlerts > 0 ? "/websites?alerts=1" : "/websites"}
+              className="ml-1 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              Manage Websites
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {expirySummary.alerts.length === 0 ? (
+          <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+            {kpis.websites === 0
+              ? "Add websites with Domain or API/SSL expiry dates in Websites Manager to enable automated color-coded expiry alerts."
+              : "No expired or expiring-soon domains or API/SSL certificates detected across tracked websites."}
+          </p>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            {expirySummary.alerts.slice(0, 6).map((alert) => {
+              const isExpired = alert.severity === "expired";
+              const isCritical = alert.severity === "critical";
+              return (
+                <Link
+                  key={`${alert.websiteId}-${alert.kind}`}
+                  href={`/websites?select=${alert.websiteId}`}
+                  className={cn(
+                    "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs transition hover:brightness-95 dark:hover:brightness-110",
+                    isExpired
+                      ? "border-red-500/35 bg-red-500/[0.08]"
+                      : isCritical
+                        ? "border-rose-500/35 bg-rose-500/[0.08]"
+                        : "border-amber-500/35 bg-amber-500/[0.08]",
+                  )}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
+                      {alert.websiteName}
+                    </p>
+                    <p className="truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {alert.kind === "domain" ? "Domain Expiry" : "API / SSL Expiry"} • {alert.shortDate}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold",
+                      isExpired
+                        ? "bg-red-500/20 text-red-700 dark:text-red-300"
+                        : isCritical
+                          ? "bg-rose-500/20 text-rose-700 dark:text-rose-300"
+                          : "bg-amber-500/20 text-amber-700 dark:text-amber-300",
+                    )}
+                  >
+                    {alert.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       {/* Operational Telemetry & Security Audit Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Vault Security & Session Policy */}
@@ -200,7 +345,7 @@ export function DashboardView({
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-indigo-500" />
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                Vault Security & Encryption
+                Vault Security &amp; Encryption
               </h3>
             </div>
             <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
@@ -326,7 +471,9 @@ export function DashboardView({
                     className="flex items-center justify-between gap-3 py-2.5 text-xs"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className={cn("h-2 w-2 shrink-0 rounded-full", dotColor)} />
+                      <span
+                        className={cn("h-2 w-2 shrink-0 rounded-full", dotColor)}
+                      />
                       <div className="min-w-0">
                         <p className="truncate font-medium text-zinc-800 dark:text-zinc-200">
                           {meta.label}

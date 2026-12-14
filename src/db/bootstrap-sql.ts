@@ -52,13 +52,25 @@ CREATE TABLE IF NOT EXISTS websites (
   name TEXT NOT NULL,
   url TEXT NOT NULL,
   environment TEXT NOT NULL DEFAULT 'production',
-  status TEXT NOT NULL DEFAULT 'active',
+  status TEXT NOT NULL DEFAULT 'live',
+  tech_stack TEXT,
+  primary_email TEXT,
   category TEXT,
   hosting_provider TEXT,
   registrar TEXT,
   ssl_expires_at INTEGER,
   domain_expires_at INTEGER,
   admin_url TEXT,
+  cloudflare_tunnel_id TEXT,
+  github_visibility TEXT NOT NULL DEFAULT 'none',
+  github_repo TEXT,
+  github_branch TEXT,
+  admin_creds_enc TEXT,
+  db_config_enc TEXT,
+  cpanel_config_enc TEXT,
+  mail_config_enc TEXT,
+  cloudflare_config_enc TEXT,
+  github_secrets_enc TEXT,
   notes_enc TEXT,
   api_key_enc TEXT,
   tags TEXT NOT NULL DEFAULT '[]',
@@ -68,6 +80,8 @@ CREATE TABLE IF NOT EXISTS websites (
 CREATE INDEX IF NOT EXISTS websites_name_idx ON websites (name);
 CREATE INDEX IF NOT EXISTS websites_status_idx ON websites (status);
 CREATE INDEX IF NOT EXISTS websites_env_idx ON websites (environment);
+CREATE INDEX IF NOT EXISTS websites_domain_exp_idx ON websites (domain_expires_at);
+CREATE INDEX IF NOT EXISTS websites_ssl_exp_idx ON websites (ssl_expires_at);
 
 CREATE TABLE IF NOT EXISTS software (
   id TEXT PRIMARY KEY NOT NULL,

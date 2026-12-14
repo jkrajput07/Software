@@ -56,7 +56,7 @@ describe("SQLite Schema & AES-256-GCM Encryption at Rest", () => {
       name: "Core ERP Portal",
       url: "https://erp.internal.corp",
       environment: "production",
-      status: "active",
+      status: "live",
       notesEnc: encryptField("Internal TLS pinned", dek, "websites", siteId, "notesEnc"),
       apiKeyEnc: encryptField(rawApiKey, dek, "websites", siteId, "apiKeyEnc"),
       createdAt: now,

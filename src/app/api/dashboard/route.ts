@@ -13,6 +13,7 @@ import {
   getCurrentSessionState,
 } from "@/lib/session";
 import { getRecentAuditLogs } from "@/lib/audit";
+import { summarizeWebsiteExpiries } from "@/lib/expiry";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export async function GET() {
   const db = getDb();
 
   const [
-    websiteCounts,
+    websiteRows,
     softwareCounts,
     dataEntryCounts,
     passwordCounts,
@@ -36,7 +37,16 @@ export async function GET() {
     remainingRecoveryCodes,
     recentAudit,
   ] = await Promise.all([
-    db.select({ count: sql<number>`count(*)` }).from(websites),
+    db
+      .select({
+        id: websites.id,
+        name: websites.name,
+        url: websites.url,
+        status: websites.status,
+        domainExpiresAt: websites.domainExpiresAt,
+        sslExpiresAt: websites.sslExpiresAt,
+      })
+      .from(websites),
     db.select({ count: sql<number>`count(*)` }).from(software),
     db.select({ count: sql<number>`count(*)` }).from(dataEntries),
     db.select({ count: sql<number>`count(*)` }).from(passwords),
@@ -45,14 +55,23 @@ export async function GET() {
     getRecentAuditLogs(10),
   ]);
 
+  const websiteStatusBreakdown = {
+    live: websiteRows.filter((w) => w.status === "live").length,
+    localhost: websiteRows.filter((w) => w.status === "localhost").length,
+    staging: websiteRows.filter((w) => w.status === "staging").length,
+  };
+  const expirySummary = summarizeWebsiteExpiries(websiteRows);
+
   return NextResponse.json({
     kpis: {
-      websites: Number(websiteCounts[0]?.count ?? 0),
+      websites: websiteRows.length,
       software: Number(softwareCounts[0]?.count ?? 0),
       dataEntries: Number(dataEntryCounts[0]?.count ?? 0),
       passwords: Number(passwordCounts[0]?.count ?? 0),
       customFields: Number(customFieldCounts[0]?.count ?? 0),
     },
+    websiteStatusBreakdown,
+    expirySummary,
     security: {
       workspaceName: session.context.vault.workspaceName,
       cipher: "AES-256-GCM",

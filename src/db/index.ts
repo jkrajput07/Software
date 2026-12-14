@@ -50,6 +50,40 @@ function executeStatement(
   return { rows: rows as unknown as unknown[] };
 }
 
+const PHASE2_WEBSITE_COLUMNS: Array<{ name: string; definition: string }> = [
+  { name: "tech_stack", definition: "TEXT" },
+  { name: "primary_email", definition: "TEXT" },
+  { name: "cloudflare_tunnel_id", definition: "TEXT" },
+  { name: "github_visibility", definition: "TEXT NOT NULL DEFAULT 'none'" },
+  { name: "github_repo", definition: "TEXT" },
+  { name: "github_branch", definition: "TEXT" },
+  { name: "admin_creds_enc", definition: "TEXT" },
+  { name: "db_config_enc", definition: "TEXT" },
+  { name: "cpanel_config_enc", definition: "TEXT" },
+  { name: "mail_config_enc", definition: "TEXT" },
+  { name: "cloudflare_config_enc", definition: "TEXT" },
+  { name: "github_secrets_enc", definition: "TEXT" },
+];
+
+function applyPhaseMigrations(sqlite: DatabaseSync): void {
+  const existingCols = sqlite
+    .prepare("PRAGMA table_info(websites);")
+    .all() as Array<{ name: string }>;
+  const existingSet = new Set(existingCols.map((c) => c.name));
+
+  for (const col of PHASE2_WEBSITE_COLUMNS) {
+    if (!existingSet.has(col.name)) {
+      sqlite.exec(`ALTER TABLE websites ADD COLUMN ${col.name} ${col.definition};`);
+    }
+  }
+  sqlite.exec(
+    "CREATE INDEX IF NOT EXISTS websites_domain_exp_idx ON websites (domain_expires_at);",
+  );
+  sqlite.exec(
+    "CREATE INDEX IF NOT EXISTS websites_ssl_exp_idx ON websites (ssl_expires_at);",
+  );
+}
+
 export function createDatabase(dbPath?: string): DatabaseHandle {
   const resolvedPath =
     dbPath ||
@@ -66,6 +100,7 @@ export function createDatabase(dbPath?: string): DatabaseHandle {
   sqlite.exec("PRAGMA foreign_keys = ON;");
   sqlite.exec("PRAGMA busy_timeout = 5000;");
   sqlite.exec(SCHEMA_BOOTSTRAP_SQL);
+  applyPhaseMigrations(sqlite);
 
   const db = drizzle(
     async (sqlText, params, method) => {

@@ -13,7 +13,10 @@ export type AuditEventType =
   | "RECOVERY_CODE_USED"
   | "SESSION_LOCKED"
   | "SESSION_LOGOUT"
-  | "SETTINGS_UPDATED";
+  | "SETTINGS_UPDATED"
+  | "WEBSITE_CREATED"
+  | "WEBSITE_UPDATED"
+  | "WEBSITE_DELETED";
 
 export async function recordAuditEvent(
   eventType: AuditEventType,

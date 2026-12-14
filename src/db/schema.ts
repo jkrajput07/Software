@@ -83,16 +83,32 @@ export const websites = sqliteTable(
       .notNull()
       .default("production"),
     status: text("status", {
-      enum: ["active", "maintenance", "deprecated", "down"],
+      enum: ["live", "localhost", "staging"],
     })
       .notNull()
-      .default("active"),
+      .default("live"),
+    techStack: text("tech_stack"),
+    primaryEmail: text("primary_email"),
     category: text("category"),
     hostingProvider: text("hosting_provider"),
     registrar: text("registrar"),
     sslExpiresAt: integer("ssl_expires_at"),
     domainExpiresAt: integer("domain_expires_at"),
     adminUrl: text("admin_url"),
+    cloudflareTunnelId: text("cloudflare_tunnel_id"),
+    githubVisibility: text("github_visibility", {
+      enum: ["public", "private", "none"],
+    })
+      .notNull()
+      .default("none"),
+    githubRepo: text("github_repo"),
+    githubBranch: text("github_branch"),
+    adminCredsEnc: text("admin_creds_enc"),
+    dbConfigEnc: text("db_config_enc"),
+    cpanelConfigEnc: text("cpanel_config_enc"),
+    mailConfigEnc: text("mail_config_enc"),
+    cloudflareConfigEnc: text("cloudflare_config_enc"),
+    githubSecretsEnc: text("github_secrets_enc"),
     notesEnc: text("notes_enc"),
     apiKeyEnc: text("api_key_enc"),
     tags: text("tags").notNull().default("[]"),
@@ -103,6 +119,8 @@ export const websites = sqliteTable(
     index("websites_name_idx").on(table.name),
     index("websites_status_idx").on(table.status),
     index("websites_env_idx").on(table.environment),
+    index("websites_domain_exp_idx").on(table.domainExpiresAt),
+    index("websites_ssl_exp_idx").on(table.sslExpiresAt),
   ],
 );
 

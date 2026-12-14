@@ -34,10 +34,25 @@ export async function GET(req: NextRequest) {
   // Only indexed non-secret metadata columns are searched — encrypted secrets stay at rest.
   const [siteRows, swRows, entryRows, pwRows] = await Promise.all([
     db
-      .select({ id: websites.id, name: websites.name, url: websites.url, environment: websites.environment })
+      .select({
+        id: websites.id,
+        name: websites.name,
+        url: websites.url,
+        status: websites.status,
+        techStack: websites.techStack,
+      })
       .from(websites)
-      .where(or(like(websites.name, pattern), like(websites.url, pattern), like(websites.category, pattern)))
-      .limit(5),
+      .where(
+        or(
+          like(websites.name, pattern),
+          like(websites.url, pattern),
+          like(websites.techStack, pattern),
+          like(websites.primaryEmail, pattern),
+          like(websites.cloudflareTunnelId, pattern),
+          like(websites.githubRepo, pattern),
+        ),
+      )
+      .limit(8),
     db
       .select({ id: software.id, name: software.name, vendor: software.vendor, version: software.version })
       .from(software)
@@ -60,8 +75,8 @@ export async function GET(req: NextRequest) {
       id: r.id,
       entityType: "website" as const,
       title: r.name,
-      subtitle: `${r.environment} • ${r.url}`,
-      href: "/websites",
+      subtitle: `${r.status.toUpperCase()} • ${r.url}${r.techStack ? ` • ${r.techStack}` : ""}`,
+      href: `/websites?select=${r.id}`,
     })),
     ...swRows.map((r) => ({
       id: r.id,
