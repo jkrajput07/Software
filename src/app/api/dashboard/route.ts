@@ -30,9 +30,9 @@ export async function GET() {
 
   const [
     websiteRows,
-    softwareCounts,
-    dataEntryCounts,
-    passwordCounts,
+    softwareRows,
+    dataEntryRows,
+    passwordRows,
     customFieldCounts,
     remainingRecoveryCodes,
     recentAudit,
@@ -47,9 +47,26 @@ export async function GET() {
         sslExpiresAt: websites.sslExpiresAt,
       })
       .from(websites),
-    db.select({ count: sql<number>`count(*)` }).from(software),
-    db.select({ count: sql<number>`count(*)` }).from(dataEntries),
-    db.select({ count: sql<number>`count(*)` }).from(passwords),
+    db
+      .select({
+        id: software.id,
+        hosting: software.hosting,
+        serverHealthStatus: software.serverHealthStatus,
+      })
+      .from(software),
+    db
+      .select({
+        id: dataEntries.id,
+        entryCategory: dataEntries.entryCategory,
+        recordCount: dataEntries.recordCount,
+      })
+      .from(dataEntries),
+    db
+      .select({
+        id: passwords.id,
+        favorite: passwords.favorite,
+      })
+      .from(passwords),
     db.select({ count: sql<number>`count(*)` }).from(customFields),
     countRemainingRecoveryCodes(),
     getRecentAuditLogs(10),
@@ -57,20 +74,45 @@ export async function GET() {
 
   const websiteStatusBreakdown = {
     live: websiteRows.filter((w) => w.status === "live").length,
-    localhost: websiteRows.filter((w) => w.status === "localhost").length,
     staging: websiteRows.filter((w) => w.status === "staging").length,
+    localhost: websiteRows.filter((w) => w.status === "localhost").length,
   };
+
+  const softwareBreakdown = {
+    live: softwareRows.filter((s) => s.hosting === "live").length,
+    companyServer: softwareRows.filter((s) => s.hosting === "company_server")
+      .length,
+    localhost: softwareRows.filter((s) => s.hosting === "localhost").length,
+    healthIssues: softwareRows.filter((s) => s.serverHealthStatus !== "healthy")
+      .length,
+  };
+
+  const dataEntryBreakdown = {
+    totalRecords: dataEntryRows.reduce((sum, e) => sum + (e.recordCount ?? 0), 0),
+    investors: dataEntryRows.filter((e) => e.entryCategory === "investors_data")
+      .length,
+    products: dataEntryRows.filter((e) => e.entryCategory === "products_data")
+      .length,
+  };
+
+  const passwordBreakdown = {
+    favorites: passwordRows.filter((p) => p.favorite).length,
+  };
+
   const expirySummary = summarizeWebsiteExpiries(websiteRows);
 
   return NextResponse.json({
     kpis: {
       websites: websiteRows.length,
-      software: Number(softwareCounts[0]?.count ?? 0),
-      dataEntries: Number(dataEntryCounts[0]?.count ?? 0),
-      passwords: Number(passwordCounts[0]?.count ?? 0),
+      software: softwareRows.length,
+      dataEntries: dataEntryRows.length,
+      passwords: passwordRows.length,
       customFields: Number(customFieldCounts[0]?.count ?? 0),
     },
     websiteStatusBreakdown,
+    softwareBreakdown,
+    dataEntryBreakdown,
+    passwordBreakdown,
     expirySummary,
     security: {
       workspaceName: session.context.vault.workspaceName,

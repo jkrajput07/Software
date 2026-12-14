@@ -132,6 +132,30 @@ export const software = sqliteTable(
     vendor: text("vendor"),
     version: text("version"),
     category: text("category"),
+    hosting: text("hosting", {
+      enum: ["live", "localhost", "company_server"],
+    })
+      .notNull()
+      .default("live"),
+    domain: text("domain"),
+    techStack: text("tech_stack"),
+    serverIp: text("server_ip"),
+    serverOs: text("server_os"),
+    serverSpecs: text("server_specs"),
+    serverHealthStatus: text("server_health_status", {
+      enum: ["healthy", "warning", "critical", "offline"],
+    })
+      .notNull()
+      .default("healthy"),
+    serverHealthNotes: text("server_health_notes"),
+    buildCommand: text("build_command"),
+    githubVisibility: text("github_visibility", {
+      enum: ["public", "private", "none"],
+    })
+      .notNull()
+      .default("none"),
+    githubRepo: text("github_repo"),
+    githubBranch: text("github_branch"),
     licenseType: text("license_type", {
       enum: ["perpetual", "subscription", "open_source", "enterprise", "trial"],
     })
@@ -151,6 +175,11 @@ export const software = sqliteTable(
     renewalDate: integer("renewal_date"),
     assignedTo: text("assigned_to"),
     licenseKeyEnc: text("license_key_enc"),
+    serverDetailsEnc: text("server_details_enc"),
+    dbConfigEnc: text("db_config_enc"),
+    apisConfigEnc: text("apis_config_enc"),
+    mailConfigEnc: text("mail_config_enc"),
+    githubSecretsEnc: text("github_secrets_enc"),
     notesEnc: text("notes_enc"),
     tags: text("tags").notNull().default("[]"),
     createdAt: integer("created_at").notNull(),
@@ -160,6 +189,8 @@ export const software = sqliteTable(
     index("software_name_idx").on(table.name),
     index("software_status_idx").on(table.status),
     index("software_vendor_idx").on(table.vendor),
+    index("software_hosting_idx").on(table.hosting),
+    index("software_health_idx").on(table.serverHealthStatus),
   ],
 );
 
@@ -173,6 +204,23 @@ export const dataEntries = sqliteTable(
     })
       .notNull()
       .default("custom"),
+    websiteId: text("website_id").references(() => websites.id, {
+      onDelete: "set null",
+    }),
+    websiteName: text("website_name"),
+    entryCategory: text("entry_category", {
+      enum: ["investors_data", "products_data", "custom"],
+    })
+      .notNull()
+      .default("investors_data"),
+    customCategory: text("custom_category"),
+    recordCount: integer("record_count").notNull().default(0),
+    entryDate: integer("entry_date").notNull().default(0),
+    trackingStatus: text("tracking_status", {
+      enum: ["completed", "in_progress", "pending_review", "draft"],
+    })
+      .notNull()
+      .default("completed"),
     category: text("category"),
     status: text("status", {
       enum: ["active", "archived", "draft"],
@@ -192,6 +240,9 @@ export const dataEntries = sqliteTable(
     index("data_entries_title_idx").on(table.title),
     index("data_entries_type_idx").on(table.entryType),
     index("data_entries_status_idx").on(table.status),
+    index("data_entries_website_idx").on(table.websiteId),
+    index("data_entries_category_idx").on(table.entryCategory),
+    index("data_entries_date_idx").on(table.entryDate),
   ],
 );
 
@@ -201,7 +252,7 @@ export const passwords = sqliteTable(
     id: text("id").primaryKey(),
     title: text("title").notNull(),
     category: text("category", {
-      enum: ["login", "api_key", "ssh_key", "database", "certificate", "other"],
+      enum: ["login", "api_key", "ssh_key", "database", "certificate", "server", "other"],
     })
       .notNull()
       .default("login"),

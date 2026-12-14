@@ -37,6 +37,20 @@ interface DashboardViewProps {
     staging: number;
     localhost: number;
   };
+  softwareBreakdown: {
+    live: number;
+    companyServer: number;
+    localhost: number;
+    healthIssues: number;
+  };
+  dataEntryBreakdown: {
+    totalRecords: number;
+    investors: number;
+    products: number;
+  };
+  passwordBreakdown: {
+    favorites: number;
+  };
   expirySummary: ExpirySummary;
   security: {
     autoLockMinutes: number;
@@ -63,12 +77,24 @@ const AUDIT_LABELS: Record<
   WEBSITE_CREATED: { label: "Website Added to Vault", tone: "emerald" },
   WEBSITE_UPDATED: { label: "Website & Secrets Updated", tone: "indigo" },
   WEBSITE_DELETED: { label: "Website Removed from Vault", tone: "amber" },
+  SOFTWARE_CREATED: { label: "Software Asset Added", tone: "emerald" },
+  SOFTWARE_UPDATED: { label: "Software Config Updated", tone: "indigo" },
+  SOFTWARE_DELETED: { label: "Software Asset Deleted", tone: "amber" },
+  DATA_ENTRY_CREATED: { label: "Admin Data Entry Logged", tone: "emerald" },
+  DATA_ENTRY_UPDATED: { label: "Admin Data Entry Updated", tone: "indigo" },
+  DATA_ENTRY_DELETED: { label: "Admin Data Entry Deleted", tone: "amber" },
+  PASSWORD_CREATED: { label: "Vault Secret Stored", tone: "emerald" },
+  PASSWORD_UPDATED: { label: "Vault Secret Updated", tone: "indigo" },
+  PASSWORD_DELETED: { label: "Vault Secret Deleted", tone: "amber" },
 };
 
 export function DashboardView({
   workspaceName,
   kpis,
   websiteBreakdown,
+  softwareBreakdown,
+  dataEntryBreakdown,
+  passwordBreakdown,
   expirySummary,
   security,
   recentAudit,
@@ -106,6 +132,21 @@ export function DashboardView({
       ? `${websiteBreakdown.live} Live • ${websiteBreakdown.staging} Staging • ${websiteBreakdown.localhost} Local`
       : "Domains, hosting & SSL endpoints";
 
+  const softwareSubtitle =
+    kpis.software > 0
+      ? `${softwareBreakdown.companyServer} Server • ${softwareBreakdown.live} Live • ${softwareBreakdown.localhost} Local`
+      : "Servers, builds & encrypted configs";
+
+  const dataEntrySubtitle =
+    kpis.dataEntries > 0
+      ? `${dataEntryBreakdown.totalRecords.toLocaleString()} records • ${dataEntryBreakdown.investors} Investors • ${dataEntryBreakdown.products} Products`
+      : "Investors, Products & admin logs";
+
+  const passwordSubtitle =
+    kpis.passwords > 0
+      ? `${passwordBreakdown.favorites} Favorites • AES-256-GCM protected`
+      : "Standalone encrypted credentials";
+
   const kpiCards = [
     {
       title: "Websites",
@@ -113,8 +154,8 @@ export function DashboardView({
       subtitle: websiteSubtitle,
       href: "/websites",
       icon: Globe,
-      badge: "Phase 2 Active",
-      expiryPill:
+      badge: "Web Ops",
+      statusPill:
         expirySummary.expiredCount > 0
           ? {
               text: `${expirySummary.expiredCount} Expired`,
@@ -135,29 +176,40 @@ export function DashboardView({
     {
       title: "Software Assets",
       value: kpis.software,
-      subtitle: "Licenses, seats & encrypted keys",
+      subtitle: softwareSubtitle,
       href: "/software",
       icon: Package,
-      badge: "Licensing",
-      expiryPill: null,
+      badge: "Fleet",
+      statusPill:
+        softwareBreakdown.healthIssues > 0
+          ? {
+              text: `${softwareBreakdown.healthIssues} Alert${softwareBreakdown.healthIssues > 1 ? "s" : ""}`,
+              cls: "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300",
+            }
+          : kpis.software > 0
+            ? {
+                text: "Healthy",
+                cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+              }
+            : null,
     },
     {
       title: "Data Entries",
       value: kpis.dataEntries,
-      subtitle: "Structured encrypted ops records",
+      subtitle: dataEntrySubtitle,
       href: "/data-entry",
       icon: Database,
-      badge: "Operations",
-      expiryPill: null,
+      badge: "Tracker",
+      statusPill: null,
     },
     {
       title: "Password Vault",
       value: kpis.passwords,
-      subtitle: "AES-256-GCM credentials & tokens",
+      subtitle: passwordSubtitle,
       href: "/passwords",
       icon: KeyRound,
-      badge: "Encrypted",
-      expiryPill: null,
+      badge: "AES-256",
+      statusPill: null,
     },
   ];
 
@@ -167,7 +219,7 @@ export function DashboardView({
       <div className="flex flex-col gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-white/[0.08]">
         <div>
           <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-            Enterprise Control Center • Phase 2 Active
+            Enterprise Control Center • All Modules Active
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             {workspaceName}
@@ -210,14 +262,14 @@ export function DashboardView({
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {card.expiryPill && (
+                    {card.statusPill && (
                       <span
                         className={cn(
                           "rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
-                          card.expiryPill.cls,
+                          card.statusPill.cls,
                         )}
                       >
-                        {card.expiryPill.text}
+                        {card.statusPill.text}
                       </span>
                     )}
                     <ArrowUpRight className="h-4 w-4 text-zinc-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-600 dark:text-zinc-600 dark:group-hover:text-zinc-300" />
@@ -339,7 +391,6 @@ export function DashboardView({
 
       {/* Operational Telemetry & Security Audit Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Vault Security & Session Policy */}
         <section className="rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-5 dark:border-white/[0.08] dark:bg-[#111113]">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -396,7 +447,6 @@ export function DashboardView({
             </div>
           </dl>
 
-          {/* Auto-Lock Timeout Selector */}
           <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/[0.08] dark:bg-[#09090B]">
             <div className="mb-2 flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -430,7 +480,6 @@ export function DashboardView({
           </div>
         </section>
 
-        {/* Recent Security Audit Trail */}
         <section className="rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-7 dark:border-white/[0.08] dark:bg-[#111113]">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">

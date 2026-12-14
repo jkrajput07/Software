@@ -15,6 +15,13 @@
       "when": 1797248992902,
       "tag": "0001_phase2_websites_manager",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797249569195,
+      "tag": "0002_phase3_modules",
+      "breakpoints": true
     }
   ]
 }

@@ -97,6 +97,7 @@ function PasswordInput({
       <div className="relative flex-1">
         <input
           type={show ? "text" : "password"}
+          autoComplete="new-password"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
@@ -242,6 +243,7 @@ export function WebsiteEditorDrawer({
     >
       <form
         onSubmit={handleSubmit}
+        autoComplete="off"
         onClick={(e) => e.stopPropagation()}
         className="flex h-full w-full max-w-3xl flex-col border-l border-zinc-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0D0D0F]"
       >

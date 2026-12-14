@@ -65,22 +65,79 @@ const PHASE2_WEBSITE_COLUMNS: Array<{ name: string; definition: string }> = [
   { name: "github_secrets_enc", definition: "TEXT" },
 ];
 
-function applyPhaseMigrations(sqlite: DatabaseSync): void {
+const PHASE3_SOFTWARE_COLUMNS: Array<{ name: string; definition: string }> = [
+  { name: "hosting", definition: "TEXT NOT NULL DEFAULT 'live'" },
+  { name: "domain", definition: "TEXT" },
+  { name: "tech_stack", definition: "TEXT" },
+  { name: "server_ip", definition: "TEXT" },
+  { name: "server_os", definition: "TEXT" },
+  { name: "server_specs", definition: "TEXT" },
+  { name: "server_health_status", definition: "TEXT NOT NULL DEFAULT 'healthy'" },
+  { name: "server_health_notes", definition: "TEXT" },
+  { name: "build_command", definition: "TEXT" },
+  { name: "github_visibility", definition: "TEXT NOT NULL DEFAULT 'none'" },
+  { name: "github_repo", definition: "TEXT" },
+  { name: "github_branch", definition: "TEXT" },
+  { name: "server_details_enc", definition: "TEXT" },
+  { name: "db_config_enc", definition: "TEXT" },
+  { name: "apis_config_enc", definition: "TEXT" },
+  { name: "mail_config_enc", definition: "TEXT" },
+  { name: "github_secrets_enc", definition: "TEXT" },
+];
+
+const PHASE3_DATA_ENTRY_COLUMNS: Array<{ name: string; definition: string }> = [
+  { name: "website_id", definition: "TEXT REFERENCES websites(id) ON DELETE SET NULL" },
+  { name: "website_name", definition: "TEXT" },
+  { name: "entry_category", definition: "TEXT NOT NULL DEFAULT 'investors_data'" },
+  { name: "custom_category", definition: "TEXT" },
+  { name: "record_count", definition: "INTEGER NOT NULL DEFAULT 0" },
+  { name: "entry_date", definition: "INTEGER NOT NULL DEFAULT 0" },
+  { name: "tracking_status", definition: "TEXT NOT NULL DEFAULT 'completed'" },
+];
+
+function ensureColumns(
+  sqlite: DatabaseSync,
+  table: string,
+  columns: Array<{ name: string; definition: string }>,
+): void {
   const existingCols = sqlite
-    .prepare("PRAGMA table_info(websites);")
+    .prepare(`PRAGMA table_info(${table});`)
     .all() as Array<{ name: string }>;
   const existingSet = new Set(existingCols.map((c) => c.name));
 
-  for (const col of PHASE2_WEBSITE_COLUMNS) {
+  for (const col of columns) {
     if (!existingSet.has(col.name)) {
-      sqlite.exec(`ALTER TABLE websites ADD COLUMN ${col.name} ${col.definition};`);
+      sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${col.name} ${col.definition};`);
     }
   }
+}
+
+function applyPhaseMigrations(sqlite: DatabaseSync): void {
+  ensureColumns(sqlite, "websites", PHASE2_WEBSITE_COLUMNS);
   sqlite.exec(
     "CREATE INDEX IF NOT EXISTS websites_domain_exp_idx ON websites (domain_expires_at);",
   );
   sqlite.exec(
     "CREATE INDEX IF NOT EXISTS websites_ssl_exp_idx ON websites (ssl_expires_at);",
+  );
+
+  ensureColumns(sqlite, "software", PHASE3_SOFTWARE_COLUMNS);
+  sqlite.exec(
+    "CREATE INDEX IF NOT EXISTS software_hosting_idx ON software (hosting);",
+  );
+  sqlite.exec(
+    "CREATE INDEX IF NOT EXISTS software_health_idx ON software (server_health_status);",
+  );
+
+  ensureColumns(sqlite, "data_entries", PHASE3_DATA_ENTRY_COLUMNS);
+  sqlite.exec(
+    "CREATE INDEX IF NOT EXISTS data_entries_website_idx ON data_entries (website_id);",
+  );
+  sqlite.exec(
+    "CREATE INDEX IF NOT EXISTS data_entries_category_idx ON data_entries (entry_category);",
+  );
+  sqlite.exec(
+    "CREATE INDEX IF NOT EXISTS data_entries_date_idx ON data_entries (entry_date);",
   );
 }
 

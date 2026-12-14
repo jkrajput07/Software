@@ -52,22 +52,64 @@ export async function GET(req: NextRequest) {
           like(websites.githubRepo, pattern),
         ),
       )
-      .limit(8),
+      .limit(6),
     db
-      .select({ id: software.id, name: software.name, vendor: software.vendor, version: software.version })
+      .select({
+        id: software.id,
+        name: software.name,
+        version: software.version,
+        hosting: software.hosting,
+        serverIp: software.serverIp,
+        domain: software.domain,
+      })
       .from(software)
-      .where(or(like(software.name, pattern), like(software.vendor, pattern), like(software.category, pattern)))
-      .limit(5),
+      .where(
+        or(
+          like(software.name, pattern),
+          like(software.version, pattern),
+          like(software.domain, pattern),
+          like(software.techStack, pattern),
+          like(software.serverIp, pattern),
+          like(software.serverOs, pattern),
+          like(software.githubRepo, pattern),
+        ),
+      )
+      .limit(6),
     db
-      .select({ id: dataEntries.id, title: dataEntries.title, entryType: dataEntries.entryType, summary: dataEntries.summary })
+      .select({
+        id: dataEntries.id,
+        title: dataEntries.title,
+        websiteName: dataEntries.websiteName,
+        category: dataEntries.category,
+        recordCount: dataEntries.recordCount,
+      })
       .from(dataEntries)
-      .where(or(like(dataEntries.title, pattern), like(dataEntries.summary, pattern), like(dataEntries.category, pattern)))
-      .limit(5),
+      .where(
+        or(
+          like(dataEntries.title, pattern),
+          like(dataEntries.websiteName, pattern),
+          like(dataEntries.category, pattern),
+          like(dataEntries.customCategory, pattern),
+          like(dataEntries.summary, pattern),
+        ),
+      )
+      .limit(6),
     db
-      .select({ id: passwords.id, title: passwords.title, url: passwords.url, category: passwords.category })
+      .select({
+        id: passwords.id,
+        title: passwords.title,
+        url: passwords.url,
+        category: passwords.category,
+      })
       .from(passwords)
-      .where(or(like(passwords.title, pattern), like(passwords.url, pattern)))
-      .limit(5),
+      .where(
+        or(
+          like(passwords.title, pattern),
+          like(passwords.url, pattern),
+          like(passwords.category, pattern),
+        ),
+      )
+      .limit(6),
   ]);
 
   const results: GlobalSearchResult[] = [
@@ -81,23 +123,35 @@ export async function GET(req: NextRequest) {
     ...swRows.map((r) => ({
       id: r.id,
       entityType: "software" as const,
-      title: r.name,
-      subtitle: [r.vendor, r.version].filter(Boolean).join(" • ") || "Software Asset",
-      href: "/software",
+      title: r.version ? `${r.name} v${r.version.replace(/^v/i, "")}` : r.name,
+      subtitle: [
+        r.hosting.replace("_", " ").toUpperCase(),
+        r.serverIp,
+        r.domain,
+      ]
+        .filter(Boolean)
+        .join(" • "),
+      href: `/software?select=${r.id}`,
     })),
     ...entryRows.map((r) => ({
       id: r.id,
       entityType: "data_entry" as const,
       title: r.title,
-      subtitle: `${r.entryType}${r.summary ? ` • ${r.summary}` : ""}`,
-      href: "/data-entry",
+      subtitle: [
+        r.category || "Data Entry",
+        r.websiteName,
+        `${r.recordCount} records`,
+      ]
+        .filter(Boolean)
+        .join(" • "),
+      href: `/data-entry?select=${r.id}`,
     })),
     ...pwRows.map((r) => ({
       id: r.id,
       entityType: "password" as const,
       title: r.title,
-      subtitle: `${r.category}${r.url ? ` • ${r.url}` : ""} • AES-256 Encrypted`,
-      href: "/passwords",
+      subtitle: `${r.category.replace("_", " ").toUpperCase()}${r.url ? ` • ${r.url}` : ""} • AES-256 Encrypted`,
+      href: `/passwords?select=${r.id}`,
     })),
   ];
 

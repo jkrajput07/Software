@@ -89,6 +89,18 @@ CREATE TABLE IF NOT EXISTS software (
   vendor TEXT,
   version TEXT,
   category TEXT,
+  hosting TEXT NOT NULL DEFAULT 'live',
+  domain TEXT,
+  tech_stack TEXT,
+  server_ip TEXT,
+  server_os TEXT,
+  server_specs TEXT,
+  server_health_status TEXT NOT NULL DEFAULT 'healthy',
+  server_health_notes TEXT,
+  build_command TEXT,
+  github_visibility TEXT NOT NULL DEFAULT 'none',
+  github_repo TEXT,
+  github_branch TEXT,
   license_type TEXT NOT NULL DEFAULT 'subscription',
   status TEXT NOT NULL DEFAULT 'active',
   seats_total INTEGER NOT NULL DEFAULT 1,
@@ -98,6 +110,11 @@ CREATE TABLE IF NOT EXISTS software (
   renewal_date INTEGER,
   assigned_to TEXT,
   license_key_enc TEXT,
+  server_details_enc TEXT,
+  db_config_enc TEXT,
+  apis_config_enc TEXT,
+  mail_config_enc TEXT,
+  github_secrets_enc TEXT,
   notes_enc TEXT,
   tags TEXT NOT NULL DEFAULT '[]',
   created_at INTEGER NOT NULL,
@@ -106,11 +123,20 @@ CREATE TABLE IF NOT EXISTS software (
 CREATE INDEX IF NOT EXISTS software_name_idx ON software (name);
 CREATE INDEX IF NOT EXISTS software_status_idx ON software (status);
 CREATE INDEX IF NOT EXISTS software_vendor_idx ON software (vendor);
+CREATE INDEX IF NOT EXISTS software_hosting_idx ON software (hosting);
+CREATE INDEX IF NOT EXISTS software_health_idx ON software (server_health_status);
 
 CREATE TABLE IF NOT EXISTS data_entries (
   id TEXT PRIMARY KEY NOT NULL,
   title TEXT NOT NULL,
   entry_type TEXT NOT NULL DEFAULT 'custom',
+  website_id TEXT REFERENCES websites(id) ON DELETE SET NULL,
+  website_name TEXT,
+  entry_category TEXT NOT NULL DEFAULT 'investors_data',
+  custom_category TEXT,
+  record_count INTEGER NOT NULL DEFAULT 0,
+  entry_date INTEGER NOT NULL DEFAULT 0,
+  tracking_status TEXT NOT NULL DEFAULT 'completed',
   category TEXT,
   status TEXT NOT NULL DEFAULT 'active',
   summary TEXT,
@@ -123,6 +149,9 @@ CREATE TABLE IF NOT EXISTS data_entries (
 CREATE INDEX IF NOT EXISTS data_entries_title_idx ON data_entries (title);
 CREATE INDEX IF NOT EXISTS data_entries_type_idx ON data_entries (entry_type);
 CREATE INDEX IF NOT EXISTS data_entries_status_idx ON data_entries (status);
+CREATE INDEX IF NOT EXISTS data_entries_website_idx ON data_entries (website_id);
+CREATE INDEX IF NOT EXISTS data_entries_category_idx ON data_entries (entry_category);
+CREATE INDEX IF NOT EXISTS data_entries_date_idx ON data_entries (entry_date);
 
 CREATE TABLE IF NOT EXISTS passwords (
   id TEXT PRIMARY KEY NOT NULL,

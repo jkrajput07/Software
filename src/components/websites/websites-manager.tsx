@@ -271,7 +271,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                   <span>{t.label}</span>
                   <span
                     className={cn(
-                      "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
+                      "rounded-full px-1.5 py-0.5 font-mono text-[10px]",
                       active
                         ? "bg-white/15 text-white"
                         : "bg-zinc-100 text-zinc-500 dark:bg-white/[0.06] dark:text-zinc-400",

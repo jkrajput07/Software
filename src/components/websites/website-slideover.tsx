@@ -310,7 +310,7 @@ export function WebsiteSlideover({
                   <Icon className="h-3.5 w-3.5" />
                   <span>{t.label}</span>
                   {t.badge !== undefined && t.badge > 0 && (
-                    <span className="rounded-full bg-zinc-100 px-1.5 py-0.2 font-mono text-[10px] text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                    <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
                       {t.badge}
                     </span>
                   )}
@@ -462,19 +462,22 @@ export function WebsiteSlideover({
                       <KeyRound className="h-4 w-4 text-indigo-500" />
                       Admin Panel Credentials
                     </div>
-                    <SecretFieldRow label="Admin Panel URL" value={website.adminCreds.url} />
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <SecretFieldRow
+                        label="Admin Panel URL"
+                        value={website.adminCreds.url}
+                      />
                       <SecretFieldRow
                         label="Admin Username"
                         value={website.adminCreds.username}
                       />
-                      <SecretFieldRow
-                        label="Admin Password"
-                        value={website.adminCreds.password}
-                        secret
-                        forceReveal={revealAllPasswords}
-                      />
                     </div>
+                    <SecretFieldRow
+                      label="Admin Password"
+                      value={website.adminCreds.password}
+                      secret
+                      forceReveal={revealAllPasswords}
+                    />
                     {website.adminCreds.notes && (
                       <SecretFieldRow
                         label="Admin Notes"
@@ -499,7 +502,7 @@ export function WebsiteSlideover({
                       <SecretFieldRow label="Host" value={website.dbConfig.host} />
                       <SecretFieldRow label="Port" value={website.dbConfig.port} />
                     </div>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <SecretFieldRow
                         label="Database Name"
                         value={website.dbConfig.databaseName}
@@ -508,13 +511,13 @@ export function WebsiteSlideover({
                         label="DB Username"
                         value={website.dbConfig.username}
                       />
-                      <SecretFieldRow
-                        label="DB Password"
-                        value={website.dbConfig.password}
-                        secret
-                        forceReveal={revealAllPasswords}
-                      />
                     </div>
+                    <SecretFieldRow
+                      label="DB Password"
+                      value={website.dbConfig.password}
+                      secret
+                      forceReveal={revealAllPasswords}
+                    />
                     {website.dbConfig.notes && (
                       <SecretFieldRow
                         label="Database Notes"
@@ -545,18 +548,16 @@ export function WebsiteSlideover({
                         value={website.cpanelConfig.port}
                       />
                     </div>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      <SecretFieldRow
-                        label="cPanel Username"
-                        value={website.cpanelConfig.username}
-                      />
-                      <SecretFieldRow
-                        label="cPanel Password"
-                        value={website.cpanelConfig.password}
-                        secret
-                        forceReveal={revealAllPasswords}
-                      />
-                    </div>
+                    <SecretFieldRow
+                      label="cPanel Username"
+                      value={website.cpanelConfig.username}
+                    />
+                    <SecretFieldRow
+                      label="cPanel Password"
+                      value={website.cpanelConfig.password}
+                      secret
+                      forceReveal={revealAllPasswords}
+                    />
                     {website.cpanelConfig.notes && (
                       <SecretFieldRow
                         label="cPanel Notes"
@@ -603,17 +604,15 @@ export function WebsiteSlideover({
                         value={website.mailConfig.smtpEncryption}
                       />
                     </div>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      <SecretFieldRow
-                        label="SMTP Username"
-                        value={website.mailConfig.smtpUser}
-                      />
-                      <SecretFieldRow
-                        label="SMTP Password"
-                        value={website.mailConfig.smtpPassword}
-                        secret
-                      />
-                    </div>
+                    <SecretFieldRow
+                      label="SMTP Username"
+                      value={website.mailConfig.smtpUser}
+                    />
+                    <SecretFieldRow
+                      label="SMTP Password"
+                      value={website.mailConfig.smtpPassword}
+                      secret
+                    />
 
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <SecretFieldRow
@@ -759,6 +758,7 @@ export function WebsiteSlideover({
                   {/* Quick-Add Inline Custom Field Form */}
                   <form
                     onSubmit={handleAddCustomField}
+                    autoComplete="off"
                     className="space-y-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 dark:border-white/[0.08] dark:bg-[#111113]"
                   >
                     <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
