@@ -293,17 +293,17 @@ export function DashboardView({
         expirySummary.expiredCount > 0
           ? {
               text: `${expirySummary.expiredCount} Expired`,
-              cls: "border-red-500/35 bg-red-500/12 text-red-700 dark:text-red-300",
+              cls: "border-red-500/35 bg-red-500/12 text-red-700",
             }
           : expirySummary.expiringSoonCount > 0
             ? {
                 text: `${expirySummary.expiringSoonCount} Expiring`,
-                cls: "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300",
+                cls: "border-amber-500/35 bg-amber-500/12 text-amber-700",
               }
             : kpis.websites > 0
               ? {
                   text: "Expiries OK",
-                  cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                  cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
                 }
               : null,
     },
@@ -317,12 +317,12 @@ export function DashboardView({
         softwareBreakdown.healthIssues > 0
           ? {
               text: `${softwareBreakdown.healthIssues} Alert${softwareBreakdown.healthIssues > 1 ? "s" : ""}`,
-              cls: "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300",
+              cls: "border-amber-500/35 bg-amber-500/12 text-amber-700",
             }
           : kpis.software > 0
             ? {
                 text: "Healthy",
-                cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
               }
             : null,
     },
@@ -347,25 +347,25 @@ export function DashboardView({
   return (
     <div className="space-y-6">
       {/* Executive Header Banner */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-slate-800/80 dark:bg-[#0f1623]">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="break-words text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="break-words text-lg font-semibold tracking-tight text-slate-900">
               {workspaceCaption(workspaceName) || "Operations Control Center"}
             </h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               AES-256-GCM • {security.totpEnabled ? "MFA Active" : "MFA Off"}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-500">
             Real-time overview of infrastructure assets, encrypted credentials, renewals, and security posture.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Link
             href="/websites"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
           >
             <Globe className="h-3.5 w-3.5 text-indigo-500" />
             Websites
@@ -390,10 +390,10 @@ export function DashboardView({
                 key={card.title}
                 href={card.href}
                 data-testid={`kpi-card-${card.title.toLowerCase().replace(/\s+/g, "-")}`}
-                className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-500/40 hover:shadow-md dark:border-slate-800/80 dark:bg-[#0f1623] dark:hover:border-indigo-500/40 dark:hover:bg-[#131c2e]"
+                className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-500/40 hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition group-hover:border-indigo-500/40 group-hover:bg-indigo-500/10 group-hover:text-indigo-600 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-300 dark:group-hover:text-indigo-400">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-700 transition group-hover:border-indigo-500/40 group-hover:bg-indigo-500/10 group-hover:text-indigo-600">
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -407,20 +407,20 @@ export function DashboardView({
                         {card.statusPill.text}
                       </span>
                     )}
-                    <ArrowUpRight className="h-4 w-4 text-zinc-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-600 dark:text-zinc-600 dark:group-hover:text-zinc-300" />
+                    <ArrowUpRight className="h-4 w-4 text-zinc-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-600" />
                   </div>
                 </div>
 
                 <div className="mt-4">
                   <div className="flex items-baseline justify-between">
-                    <span className="font-mono text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                    <span className="font-mono text-3xl font-semibold tracking-tight text-zinc-900">
                       {card.value}
                     </span>
                   </div>
-                  <h3 className="mt-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  <h3 className="mt-2 text-sm font-medium text-zinc-900">
                     {card.title}
                   </h3>
-                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-0.5 text-xs text-zinc-500">
                     {card.subtitle}
                   </p>
                 </div>
@@ -444,11 +444,11 @@ export function DashboardView({
       {/* Phase B: Live Health Ping, Password Health & Dependency Map */}
       <section aria-label="IT Operations Controls" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Offline / LAN Health Ping */}
-        <div className="rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+        <div className="rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-emerald-500" />
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-700">
                 Offline / LAN Health Ping
               </h3>
             </div>
@@ -456,7 +456,7 @@ export function DashboardView({
               type="button"
               disabled={pinging}
               onClick={() => void handleCheckLiveStatus()}
-              className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950"
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
             >
               {pinging ? "Checking..." : "Check Live Status"}
             </button>
@@ -464,17 +464,17 @@ export function DashboardView({
           {pingSummary ? (
             <div className="mt-3 space-y-2">
               <div className="flex items-center gap-2 text-xs">
-                <span className="rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                <span className="rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700">
                   {pingSummary.online} Online
                 </span>
-                <span className="rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+                <span className="rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700">
                   {pingSummary.unreachable} Unreachable
                 </span>
               </div>
               {pingSummary.results.slice(0, 3).map((r) => (
                 <div
                   key={`${r.kind}-${r.id}`}
-                  className="flex items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-400"
+                  className="flex items-center justify-between gap-2 text-[11px] text-zinc-600"
                 >
                   <span className="truncate">{r.name}</span>
                   <span
@@ -489,24 +489,24 @@ export function DashboardView({
               ))}
             </div>
           ) : (
-            <p className="mt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-2.5 text-xs text-zinc-500">
               Run an on-demand HTTP &amp; TCP ping across all live websites and local/company server IPs.
             </p>
           )}
         </div>
 
         {/* Password Health & Secret Rotation */}
-        <div className="rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+        <div className="rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-indigo-500" />
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-700">
                 Password Health &amp; Rotation
               </h3>
             </div>
             <Link
               href="/passwords"
-              className="inline-flex items-center gap-0.5 text-[11px] font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-0.5 text-[11px] font-medium text-indigo-600 hover:underline"
             >
               Open Vault
               <ArrowUpRight className="h-3 w-3" />
@@ -514,42 +514,42 @@ export function DashboardView({
           </div>
           {pwHealth ? (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono font-semibold text-indigo-700">
                 Score {pwHealth.overallScore}%
               </span>
               {pwHealth.weakCount > 0 && (
-                <span className="rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-medium text-rose-700 dark:text-rose-300">
+                <span className="rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-medium text-rose-700">
                   {pwHealth.weakCount} Weak
                 </span>
               )}
               {pwHealth.duplicateItemsCount > 0 && (
-                <span className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
+                <span className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-medium text-amber-700">
                   {pwHealth.duplicateItemsCount} Reused
                 </span>
               )}
               {pwHealth.rotationDue90Count + pwHealth.rotationOverdue180Count > 0 ? (
-                <span className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
+                <span className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-medium text-amber-700">
                   {pwHealth.rotationOverdue180Count} &gt;180d · {pwHealth.rotationDue90Count} &gt;90d
                 </span>
               ) : (
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-700 dark:text-emerald-300">
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-700">
                   Rotations Up to Date
                 </span>
               )}
             </div>
           ) : (
-            <p className="mt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-2.5 text-xs text-zinc-500">
               {!kpis.passwords ? "No saved passwords" : healthError ? "Health check unavailable" : "Checking passwords…"}
             </p>
           )}
         </div>
 
         {/* Dependency Map, License Renewals & Encrypted Backup */}
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
           <div className="flex items-center justify-between gap-2">
             <Link
               href="/dependencies"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-700 hover:text-indigo-500 dark:text-zinc-200"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-700 hover:text-indigo-500"
             >
               <Network className="h-4 w-4 text-sky-500" />
               Dependencies &amp; Vault Backup
@@ -557,7 +557,7 @@ export function DashboardView({
             {licenseSummary && (licenseSummary.expiringSoon > 0 || licenseSummary.expired > 0) && (
               <Link
                 href="/licenses"
-                className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-300"
+                className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold text-amber-600"
               >
                 {licenseSummary.expired + licenseSummary.expiringSoon} License Renewal
                 {licenseSummary.expired + licenseSummary.expiringSoon === 1 ? "" : "s"}
@@ -567,11 +567,11 @@ export function DashboardView({
           <div className="flex flex-wrap items-center gap-2">
             <a
               href="/api/backup/export"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-indigo-700"
             >
               Export .enc Backup
             </a>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-200">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 hover:bg-zinc-100">
               Restore .enc
               <input
                 type="file"
@@ -591,7 +591,7 @@ export function DashboardView({
       <section
         aria-label="Website Expiry Alerts"
         data-testid="dashboard-expiry-alerts"
-        className="rounded-xl border border-zinc-200 bg-white shadow-xs p-5 dark:border-white/[0.08] dark:bg-[#111113]"
+        className="rounded-xl border border-zinc-200 bg-white shadow-xs p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -602,24 +602,24 @@ export function DashboardView({
             ) : (
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
             )}
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-sm font-semibold text-zinc-900">
               Domain &amp; API/SSL Expiry Monitor
             </h3>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-red-700 dark:text-red-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-red-700">
               {expirySummary.expiredCount} Expired
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-700 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-700">
               {expirySummary.expiringSoonCount} Expiring ≤30d
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
               {expirySummary.healthyCount} Healthy
             </span>
             <Link
               href={expirySummary.totalAlerts > 0 ? "/websites?alerts=1" : "/websites"}
-              className="ml-1 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="ml-1 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
             >
               Manage Websites
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -628,7 +628,7 @@ export function DashboardView({
         </div>
 
         {expirySummary.alerts.length === 0 ? (
-          <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-3 text-xs text-zinc-500">
             {kpis.websites === 0
               ? "Add websites with Domain or API/SSL expiry dates in Websites Manager to enable automated color-coded expiry alerts."
               : "No expired or expiring-soon domains or API/SSL certificates detected across tracked websites."}
@@ -643,7 +643,7 @@ export function DashboardView({
                   key={`${alert.websiteId}-${alert.kind}`}
                   href={`/websites?select=${alert.websiteId}`}
                   className={cn(
-                    "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs transition hover:brightness-95 dark:hover:brightness-110",
+                    "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs transition hover:brightness-95",
                     isExpired
                       ? "border-red-500/35 bg-red-500/[0.08]"
                       : isCritical
@@ -652,10 +652,10 @@ export function DashboardView({
                   )}
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
+                    <p className="truncate font-semibold text-zinc-900">
                       {alert.websiteName}
                     </p>
-                    <p className="truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <p className="truncate font-mono text-[11px] text-zinc-500">
                       {alert.kind === "domain" ? "Domain Expiry" : "API / SSL Expiry"} • {alert.shortDate}
                     </p>
                   </div>
@@ -663,10 +663,10 @@ export function DashboardView({
                     className={cn(
                       "shrink-0 rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold",
                       isExpired
-                        ? "bg-red-500/20 text-red-700 dark:text-red-300"
+                        ? "bg-red-500/20 text-red-700"
                         : isCritical
-                          ? "bg-rose-500/20 text-rose-700 dark:text-rose-300"
-                          : "bg-amber-500/20 text-amber-700 dark:text-amber-300",
+                          ? "bg-rose-500/20 text-rose-700"
+                          : "bg-amber-500/20 text-amber-700",
                     )}
                   >
                     {alert.label}
@@ -680,54 +680,54 @@ export function DashboardView({
 
       {/* Operational Telemetry & Security Audit Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs p-5 lg:col-span-5 dark:border-white/[0.08] dark:bg-[#111113]">
+        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs p-5 lg:col-span-5">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-indigo-500" />
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-sm font-semibold text-zinc-900">
                 Vault security
               </h3>
             </div>
           </div>
 
-          <dl className="divide-y divide-zinc-100 text-xs dark:divide-white/[0.06]">
+          <dl className="divide-y divide-zinc-100 text-xs">
             <div className="flex items-center justify-between py-2.5">
-              <dt className="text-zinc-500 dark:text-zinc-400">Two-factor authentication</dt>
-              <dd className={security.totpEnabled ? "text-emerald-600 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}>
+              <dt className="text-zinc-500">Two-factor authentication</dt>
+              <dd className={security.totpEnabled ? "text-emerald-600" : "text-amber-700"}>
                 {security.totpEnabled ? "Enabled" : "Disabled"}
               </dd>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <dt className="text-zinc-500 dark:text-zinc-400">
+              <dt className="text-zinc-500">
                 Recovery codes
               </dt>
               <dd
                 className={cn(
                   "font-mono font-medium",
                   security.remainingRecoveryCodes <= 3
-                    ? "text-amber-600 dark:text-amber-400"
-                    : "text-zinc-900 dark:text-zinc-100",
+                    ? "text-amber-600"
+                    : "text-zinc-900",
                 )}
               >
                 {security.remainingRecoveryCodes} / 10 unused
               </dd>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <dt className="text-zinc-500 dark:text-zinc-400">Custom Fields</dt>
-              <dd className="font-mono font-medium text-zinc-900 dark:text-zinc-100">
+              <dt className="text-zinc-500">Custom Fields</dt>
+              <dd className="font-mono font-medium text-zinc-900">
                 {kpis.customFields} attached
               </dd>
             </div>
           </dl>
 
-          <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/[0.08] dark:bg-[#09090B]">
+          <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
             <div className="mb-2 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700">
                 <Clock className="h-3.5 w-3.5 text-zinc-400" />
                 Auto-lock after
               </span>
               {savedNotice && (
-                <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="text-[11px] font-medium text-emerald-600">
                   Saved
                 </span>
               )}
@@ -742,8 +742,8 @@ export function DashboardView({
                   className={cn(
                     "rounded-lg border py-1.5 font-mono text-[11px] font-medium transition",
                     autoLock === mins
-                      ? "border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300"
-                      : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400 dark:hover:bg-white/5",
+                      ? "border-indigo-500 bg-indigo-500/15 text-indigo-600"
+                      : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100",
                   )}
                 >
                   {mins}m
@@ -752,9 +752,9 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/[0.08] dark:bg-[#09090B]">
+          <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700">
                 <KeyRound className="h-3.5 w-3.5 text-zinc-400" />
                 Master Password (2FA required)
               </span>
@@ -765,7 +765,7 @@ export function DashboardView({
                   setPwChangeError(null);
                   setPwChangeSuccess(null);
                 }}
-                className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:hover:bg-white/5"
+                className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100"
               >
                 {showChangePw ? "Close" : "Change Password"}
               </button>
@@ -779,7 +779,7 @@ export function DashboardView({
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Current Master Password"
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none"
                 />
                 <input
                   type="password"
@@ -788,7 +788,7 @@ export function DashboardView({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New Master Password (min 10 chars)"
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none"
                 />
                 <input
                   type="password"
@@ -797,7 +797,7 @@ export function DashboardView({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm New Master Password"
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none"
                 />
                 <input
                   type="text"
@@ -807,15 +807,15 @@ export function DashboardView({
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   placeholder="6-digit 2FA Authenticator Code"
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs tracking-widest text-zinc-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs tracking-widest text-zinc-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none"
                 />
                 {pwChangeError && (
-                  <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                  <p className="text-[11px] font-medium text-red-600">
                     {pwChangeError}
                   </p>
                 )}
                 {pwChangeSuccess && (
-                  <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <p className="text-[11px] font-medium text-emerald-600">
                     {pwChangeSuccess}
                   </p>
                 )}
@@ -831,26 +831,26 @@ export function DashboardView({
           </div>
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs p-5 lg:col-span-7 dark:border-white/[0.08] dark:bg-[#111113]">
+        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs p-5 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-indigo-500" />
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-sm font-semibold text-zinc-900">
                 Recent activity
               </h3>
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
               <SlidersHorizontal className="h-3 w-3" />
               Latest {recentAudit.length} events
             </span>
           </div>
 
           {recentAudit.length === 0 ? (
-            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="py-12 text-center text-xs text-zinc-500">
               No security events recorded yet.
             </div>
           ) : (
-            <ul className="divide-y divide-zinc-100 dark:divide-white/[0.06]">
+            <ul className="divide-y divide-zinc-100">
               {recentAudit.map((ev) => {
                 const meta = AUDIT_LABELS[ev.eventType] ?? {
                   label: ev.eventType,
@@ -875,15 +875,15 @@ export function DashboardView({
                         className={cn("h-2 w-2 shrink-0 rounded-full", dotColor)}
                       />
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-zinc-800 dark:text-zinc-200">
+                        <p className="truncate font-medium text-zinc-800">
                           {meta.label}
                         </p>
-                        <p className="truncate font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
+                        <p className="truncate font-mono text-[10px] text-zinc-400">
                           {ev.eventType} • {ev.actor}
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+                    <span className="shrink-0 font-mono text-[11px] text-zinc-400">
                       {formatRelativeTime(ev.createdAt)}
                     </span>
                   </li>

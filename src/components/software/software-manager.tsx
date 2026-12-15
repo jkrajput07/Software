@@ -239,15 +239,15 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-white/[0.08]">
+      <div className="flex flex-col gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-indigo-600">
             Software &amp; Server Fleet • AES-256-GCM Vault
           </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900">
             Software Manager
           </h2>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-500">
             Internal apps, company server deployments, build commands, health/storage notes, databases, APIs, and encrypted credentials.
           </p>
         </div>
@@ -257,7 +257,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
             <button
               type="button"
               onClick={() => setIssuesOnly((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300"
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3 py-1 text-xs font-medium text-amber-700"
             >
               <AlertTriangle className="h-3.5 w-3.5" />
               {data.healthSummary.issues} Health Alerts
@@ -267,7 +267,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
             type="button"
             disabled={pinging}
             onClick={() => void handleCheckLiveStatus()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-100 dark:hover:bg-white/[0.1]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 disabled:opacity-50"
           >
             <Activity className={cn("h-3.5 w-3.5 text-emerald-500", pinging && "animate-pulse")} />
             {pinging ? "Checking..." : "Check Live Status"}
@@ -279,7 +279,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
               setEditingItem(null);
               setEditorOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-indigo-700"
           >
             <Plus className="h-4 w-4" />
             Add Software
@@ -290,7 +290,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
       {/* Filter Toolbar */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center rounded-xl border border-zinc-200 bg-white p-1 dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="inline-flex items-center rounded-xl border border-zinc-200 bg-white p-1">
             {hostingTabs.map((t) => {
               const active = hostingFilter === t.key;
               return (
@@ -301,8 +301,8 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition",
                     active
-                      ? "bg-zinc-900 text-white dark:bg-white/12 dark:text-white"
-                      : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-200",
+                      ? "bg-indigo-600 text-white"
+                      : "text-zinc-600 hover:text-zinc-950",
                   )}
                 >
                   <span>{t.label}</span>
@@ -311,7 +311,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                       "rounded-full px-1.5 py-0.5 font-mono text-[10px]",
                       active
                         ? "bg-white/15 text-white"
-                        : "bg-zinc-100 text-zinc-500 dark:bg-white/[0.06] dark:text-zinc-400",
+                        : "bg-zinc-100 text-zinc-500",
                     )}
                   >
                     {t.count}
@@ -327,8 +327,8 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition",
               issuesOnly
-                ? "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400",
+                ? "border-amber-500/50 bg-amber-500/15 text-amber-700"
+                : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50",
             )}
           >
             <AlertTriangle className="h-3.5 w-3.5" />
@@ -343,24 +343,24 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search name, IP, OS, stack, repo..."
-            className="w-full rounded-xl border border-zinc-200 bg-white py-2 pl-9 pr-3 text-xs text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-100"
+            className="w-full rounded-xl border border-zinc-200 bg-white py-2 pl-9 pr-3 text-xs text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-white/[0.08] dark:bg-[#111113]">
+      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs">
         {filteredItems.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-white/10 dark:bg-[#09090B]">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-500">
               <Package className="h-5 w-5" />
             </div>
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-sm font-semibold text-zinc-900">
               {data.counts.all === 0
                 ? "No software assets tracked yet"
                 : "No software matches your filters"}
             </h3>
-            <p className="mx-auto mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mx-auto mt-1 max-w-sm text-xs text-zinc-500">
               Add applications deployed on Live cloud, Company Servers, or Localhost with one-click build commands and encrypted credentials.
             </p>
             {data.counts.all === 0 && (
@@ -370,7 +370,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                   setEditingItem(null);
                   setEditorOpen(true);
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-950"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add First Software
@@ -381,7 +381,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-zinc-400">
+                <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                   <th className="px-4 py-3">Software &amp; Version</th>
                   <th className="px-4 py-3">Hosting</th>
                   <th className="px-4 py-3">Server (IP / OS / Specs)</th>
@@ -391,21 +391,21 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-zinc-100">
                 {filteredItems.map((item) => (
                   <tr
                     key={item.id}
                     onClick={() => void openDetailById(item.id)}
-                    className="group cursor-pointer transition hover:bg-zinc-50/90 dark:hover:bg-white/[0.03]"
+                    className="group cursor-pointer transition hover:bg-zinc-50/90"
                   >
                     <td className="px-4 py-3.5">
                       <div className="flex flex-col">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-semibold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-100 dark:group-hover:text-indigo-400">
+                          <span className="font-semibold text-zinc-900 group-hover:text-indigo-600">
                             {item.name}
                           </span>
                           {item.version && (
-                            <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                            <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">
                               v{item.version.replace(/^v/i, "")}
                             </span>
                           )}
@@ -422,7 +422,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
 
                     <td className="px-4 py-3.5">
                       <div className="max-w-[210px] space-y-0.5">
-                        <p className="truncate font-mono text-[11px] text-zinc-800 dark:text-zinc-200">
+                        <p className="truncate font-mono text-[11px] text-zinc-800">
                           {item.serverIp || "No IP"}
                         </p>
                         <p className="truncate text-[11px] text-zinc-400">
@@ -441,8 +441,8 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
                               liveStatusMap[item.id].online
-                                ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                                : "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300",
+                                ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700"
+                                : "border-rose-500/35 bg-rose-500/12 text-rose-700",
                             )}
                             title={`${liveStatusMap[item.id].latencyMs}ms`}
                           >
@@ -464,8 +464,8 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                           className={cn(
                             "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] transition",
                             copiedRowId === item.id
-                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                              : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-300 dark:hover:bg-white/10",
+                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700"
+                              : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100",
                           )}
                         >
                           {copiedRowId === item.id ? (
@@ -489,7 +489,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {item.hasEncryptedSecrets && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] text-indigo-700 dark:text-indigo-300">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] text-indigo-700">
                             <Lock className="h-2.5 w-2.5" />
                             Vault
                           </span>
@@ -498,7 +498,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                           visibility={item.githubVisibility}
                         />
                         {item.customFieldCount > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">
                             <Layers className="h-2.5 w-2.5" />
                             {item.customFieldCount}
                           </span>
@@ -515,7 +515,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                           type="button"
                           onClick={() => void openDetailById(item.id)}
                           title="Inspect Software"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
@@ -523,7 +523,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                           type="button"
                           onClick={() => void handleEditFromRow(item.id)}
                           title="Edit Software"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
@@ -539,7 +539,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                             }
                           }}
                           title="Delete Software"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-600 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-600"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -584,7 +584,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-emerald-500/35 bg-zinc-950 px-4 py-2.5 text-xs font-medium text-emerald-300 shadow-xl"
+          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-emerald-500/35 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 shadow-xl"
         >
           {toast}
         </div>

@@ -18,8 +18,8 @@ export function EagleBrand({ compact = false, large = false }: {
       />
       {!compact && (
         <span className={large
-          ? "text-3xl font-semibold tracking-tight text-slate-950 dark:text-white"
-          : "whitespace-nowrap text-lg font-semibold tracking-tight text-slate-950 dark:text-white"}>
+          ? "text-3xl font-semibold tracking-tight text-slate-950"
+          : "whitespace-nowrap text-lg font-semibold tracking-tight text-slate-950"}>
           Eagle Eye
         </span>
       )}

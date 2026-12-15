@@ -77,9 +77,9 @@ function detailToFormInput(w: WebsiteDetailDTO): WebsiteMutationInput {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100";
+  "w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20";
 
-const labelCls = "block text-[11px] font-medium text-zinc-600 dark:text-zinc-400";
+const labelCls = "block text-[11px] font-medium text-zinc-600";
 
 function PasswordInput({
   value,
@@ -107,7 +107,7 @@ function PasswordInput({
           type="button"
           onClick={() => setShow((v) => !v)}
           aria-label={show ? "Hide secret" : "Show secret"}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
         >
           {show ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
         </button>
@@ -119,7 +119,7 @@ function PasswordInput({
           setShow(true);
         }}
         title="Generate 20-char random password"
-        className="inline-flex h-[34px] shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white px-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+        className="inline-flex h-[34px] shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white px-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
       >
         <RefreshCw className="h-3.5 w-3.5" />
       </button>
@@ -245,15 +245,15 @@ export function WebsiteEditorDrawer({
         onSubmit={handleSubmit}
         autoComplete="off"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-3xl flex-col border-l border-zinc-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0D0D0F]"
+        className="flex h-full w-full max-w-3xl flex-col border-l border-zinc-200 bg-white shadow-2xl"
       >
         {/* Sticky Header */}
-        <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
           <div>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2 className="text-base font-semibold text-zinc-900">
               {isEdit ? `Edit Website — ${editingWebsite?.name}` : "Add New Website"}
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 text-xs text-zinc-500">
               All passwords, tokens, SMTP/Graph credentials, and secret custom fields are encrypted at rest with AES-256-GCM.
             </p>
           </div>
@@ -261,7 +261,7 @@ export function WebsiteEditorDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close editor"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
           >
             <X className="h-4 w-4" />
           </button>
@@ -272,7 +272,7 @@ export function WebsiteEditorDrawer({
           {error && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-300"
+              className="flex items-center gap-2 rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600"
             >
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -280,8 +280,8 @@ export function WebsiteEditorDrawer({
           )}
 
           {/* 1. Core Identity, Status & Expiry */}
-          <section className="space-y-4 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          <section className="space-y-4 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
               <Globe className="h-4 w-4 text-indigo-500" />
               Website Identity, Status & Expiries
             </div>
@@ -315,7 +315,7 @@ export function WebsiteEditorDrawer({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1">
                 <label className={labelCls}>Deployment Status</label>
-                <div className="grid grid-cols-3 gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-1 dark:border-white/10 dark:bg-[#09090B]">
+                <div className="grid grid-cols-3 gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-1">
                   {(["live", "staging", "localhost"] as WebsiteStatus[]).map(
                     (st) => (
                       <button
@@ -325,8 +325,8 @@ export function WebsiteEditorDrawer({
                         className={cn(
                           "rounded-md py-1.5 text-[11px] font-medium capitalize transition",
                           form.status === st
-                            ? "bg-white text-zinc-950 shadow-xs dark:bg-white/12 dark:text-white"
-                            : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200",
+                            ? "bg-white text-zinc-950 shadow-xs"
+                            : "text-zinc-500 hover:text-zinc-800",
                         )}
                       >
                         {st}
@@ -420,13 +420,13 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 2. Admin Panel Credentials */}
-          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                 <KeyRound className="h-4 w-4 text-indigo-500" />
                 Admin Panel Credentials
               </div>
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-600">
                 <Lock className="h-3 w-3" /> AES-256 Encrypted
               </span>
             </div>
@@ -497,13 +497,13 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 3. Database Details */}
-          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                 <Database className="h-4 w-4 text-emerald-500" />
                 Database Details & Password
               </div>
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-600">
                 <Lock className="h-3 w-3" /> AES-256 Encrypted
               </span>
             </div>
@@ -623,13 +623,13 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 4. cPanel Details */}
-          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                 <Server className="h-4 w-4 text-amber-500" />
                 cPanel Details & Password
               </div>
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-600">
                 <Lock className="h-3 w-3" /> AES-256 Encrypted
               </span>
             </div>
@@ -746,13 +746,13 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 5. Graph API / SMTP Config */}
-          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                 <Mail className="h-4 w-4 text-indigo-500" />
                 Graph API / SMTP Configuration
               </div>
-              <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-white/10 dark:bg-[#09090B]">
+              <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
                 {(["none", "smtp", "graph_api", "both"] as MailMode[]).map(
                   (mode) => (
                     <button
@@ -767,8 +767,8 @@ export function WebsiteEditorDrawer({
                       className={cn(
                         "rounded-md px-2 py-1 text-[10px] font-medium uppercase transition",
                         form.mailConfig.mode === mode
-                          ? "bg-white text-zinc-950 shadow-xs dark:bg-white/12 dark:text-white"
-                          : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400",
+                          ? "bg-white text-zinc-950 shadow-xs"
+                          : "text-zinc-500 hover:text-zinc-800",
                       )}
                     >
                       {mode.replace("_", " ")}
@@ -800,8 +800,8 @@ export function WebsiteEditorDrawer({
             {(form.mailConfig.mode === "smtp" ||
               form.mailConfig.mode === "both" ||
               form.mailConfig.smtpHost) && (
-              <div className="space-y-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3 dark:border-white/[0.06] dark:bg-[#09090B]">
-                <p className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
+              <div className="space-y-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3">
+                <p className="text-[11px] font-semibold text-zinc-700">
                   SMTP Relay Settings
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -904,8 +904,8 @@ export function WebsiteEditorDrawer({
             {(form.mailConfig.mode === "graph_api" ||
               form.mailConfig.mode === "both" ||
               form.mailConfig.graphClientId) && (
-              <div className="space-y-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3 dark:border-white/[0.06] dark:bg-[#09090B]">
-                <p className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
+              <div className="space-y-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3">
+                <p className="text-[11px] font-semibold text-zinc-700">
                   Microsoft Graph API Settings
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -983,13 +983,13 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 6. Cloudflare Tunnel Full Details */}
-          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                 <Cloud className="h-4 w-4 text-amber-500" />
                 Cloudflare Tunnel Full Details
               </div>
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-600">
                 <Lock className="h-3 w-3" /> AES-256 Encrypted
               </span>
             </div>
@@ -1110,13 +1110,13 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 7. GitHub Connection */}
-          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                 <GitBranch className="h-4 w-4 text-emerald-500" />
                 GitHub Connection
               </div>
-              <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-white/10 dark:bg-[#09090B]">
+              <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
                 {(["none", "public", "private"] as GithubVisibility[]).map(
                   (vis) => (
                     <button
@@ -1134,8 +1134,8 @@ export function WebsiteEditorDrawer({
                       className={cn(
                         "rounded-md px-2.5 py-1 text-[10px] font-medium uppercase transition",
                         form.githubConfig.visibility === vis
-                          ? "bg-white text-zinc-950 shadow-xs dark:bg-white/12 dark:text-white"
-                          : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400",
+                          ? "bg-white text-zinc-950 shadow-xs"
+                          : "text-zinc-500 hover:text-zinc-800",
                       )}
                     >
                       {vis}
@@ -1207,21 +1207,21 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 8. Dynamic Custom Fields */}
-          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
             <div className="flex items-center justify-between">
               <div>
-                <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                   <Layers className="h-4 w-4 text-indigo-500" />
                   Dynamic Custom Fields ({form.customFields.length})
                 </div>
-                <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 text-[11px] text-zinc-500">
                   Add unlimited Key : Value or AES-256 encrypted Secret fields specific to this website.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={addCustomFieldRow}
-                className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-500/20 dark:text-indigo-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-500/20"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Custom Field
@@ -1229,7 +1229,7 @@ export function WebsiteEditorDrawer({
             </div>
 
             {form.customFields.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-zinc-200 py-5 text-center text-xs text-zinc-400 dark:border-white/10 dark:text-zinc-500">
+              <p className="rounded-xl border border-dashed border-zinc-200 py-5 text-center text-xs text-zinc-400">
                 No custom fields yet. Click &ldquo;Add Custom Field&rdquo; to attach custom metadata or encrypted secrets.
               </p>
             ) : (
@@ -1237,7 +1237,7 @@ export function WebsiteEditorDrawer({
                 {form.customFields.map((cf, idx) => (
                   <div
                     key={cf.id ?? `new-${idx}`}
-                    className="grid grid-cols-1 gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3 sm:grid-cols-12 dark:border-white/[0.07] dark:bg-[#09090B]"
+                    className="grid grid-cols-1 gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3 sm:grid-cols-12"
                   >
                     <div className="sm:col-span-4">
                       <input
@@ -1284,7 +1284,7 @@ export function WebsiteEditorDrawer({
                         type="button"
                         onClick={() => removeCustomFieldRow(idx)}
                         aria-label="Remove custom field"
-                        className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-400 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-500 dark:border-white/10"
+                        className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-400 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1296,8 +1296,8 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 9. General Notes */}
-          <section className="space-y-2 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
-            <label className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          <section className="space-y-2 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
+            <label className="text-xs font-semibold text-zinc-900">
               General Operational Notes (AES-256 Encrypted)
             </label>
             <textarea
@@ -1311,8 +1311,8 @@ export function WebsiteEditorDrawer({
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-6 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-6 py-3.5">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-500">
             <Lock className="h-3 w-3 text-emerald-500" />
             Encrypted with active vault DEK on save
           </span>
@@ -1321,14 +1321,14 @@ export function WebsiteEditorDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-white/10 dark:bg-transparent dark:text-zinc-300 dark:hover:bg-white/[0.05]"
+              className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
               {saving

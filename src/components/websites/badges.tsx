@@ -21,18 +21,18 @@ export function WebsiteStatusBadge({ status }: { status: WebsiteStatus }) {
       label: "Live",
       dot: "bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]",
       badge:
-        "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+        "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
     },
     staging: {
       label: "Staging",
       dot: "bg-amber-500",
       badge:
-        "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+        "border-amber-500/25 bg-amber-500/10 text-amber-700",
     },
     localhost: {
       label: "Localhost",
       dot: "bg-sky-500",
-      badge: "border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+      badge: "border-sky-500/25 bg-sky-500/10 text-sky-700",
     },
   };
 
@@ -62,7 +62,7 @@ export function ExpiryBadge({
 }) {
   if (evaluation.severity === "none") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200/80 bg-zinc-50 px-2 py-0.5 text-[11px] text-zinc-400 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-zinc-500">
+      <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200/80 bg-zinc-50 px-2 py-0.5 text-[11px] text-zinc-400">
         <Minus className="h-3 w-3" />
         {prefix ? `${prefix}: ` : ""}Not set
       </span>
@@ -73,22 +73,22 @@ export function ExpiryBadge({
     expired: {
       icon: AlertOctagon,
       classes:
-        "border-red-500/35 bg-red-500/12 text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300",
+        "border-red-500/35 bg-red-500/12 text-red-700",
     },
     critical: {
       icon: AlertTriangle,
       classes:
-        "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300",
+        "border-rose-500/35 bg-rose-500/12 text-rose-700",
     },
     warning: {
       icon: Clock,
       classes:
-        "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300",
+        "border-amber-500/35 bg-amber-500/12 text-amber-700",
     },
     healthy: {
       icon: CheckCircle2,
       classes:
-        "border-emerald-500/25 bg-emerald-500/8 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300",
+        "border-emerald-500/25 bg-emerald-500/8 text-emerald-700",
     },
   }[evaluation.severity];
 
@@ -123,8 +123,8 @@ export function GithubVisibilityBadge({
       className={cn(
         "inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase",
         visibility === "private"
-          ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300"
-          : "border-zinc-200 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300",
+          ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-700"
+          : "border-zinc-200 bg-zinc-100 text-zinc-600",
       )}
     >
       GH {visibility}

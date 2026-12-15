@@ -245,15 +245,15 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
   return (
     <div className="space-y-5">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-white/[0.08]">
+      <div className="flex flex-col gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-indigo-600">
             Websites Control Plane • AES-256-GCM Vault
           </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900">
             Websites Manager
           </h2>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-500">
             Domains, infrastructure credentials, Cloudflare Tunnels, Graph/SMTP mail relays, GitHub links, expiry alerts, and custom secret fields.
           </p>
         </div>
@@ -263,7 +263,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
             <button
               type="button"
               onClick={() => setAlertOnly((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-red-500/12 px-3 py-1 text-xs font-medium text-red-700 transition hover:bg-red-500/20 dark:text-red-300"
+              className="inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-red-500/12 px-3 py-1 text-xs font-medium text-red-700 transition hover:bg-red-500/20"
             >
               <AlertOctagon className="h-3.5 w-3.5" />
               {data.expirySummary.expiredCount} Expired
@@ -273,7 +273,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
             <button
               type="button"
               onClick={() => setAlertOnly((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3 py-1 text-xs font-medium text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3 py-1 text-xs font-medium text-amber-700 transition hover:bg-amber-500/20"
             >
               <AlertTriangle className="h-3.5 w-3.5" />
               {data.expirySummary.expiringSoonCount} Expiring Soon
@@ -284,7 +284,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
             type="button"
             disabled={pinging}
             onClick={() => void handleCheckLiveStatus()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-100 dark:hover:bg-white/[0.1]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 disabled:opacity-50"
           >
             <Activity className={cn("h-3.5 w-3.5 text-emerald-500", pinging && "animate-pulse")} />
             {pinging ? "Checking..." : "Check Live Status"}
@@ -297,7 +297,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
               setEditingWebsite(null);
               setEditorOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-indigo-700"
           >
             <Plus className="h-4 w-4" />
             Add Website
@@ -309,7 +309,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {/* Status Filter Tabs */}
-          <div className="inline-flex items-center rounded-xl border border-zinc-200 bg-white p-1 dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="inline-flex items-center rounded-xl border border-zinc-200 bg-white p-1">
             {statusTabs.map((t) => {
               const active = statusFilter === t.key;
               return (
@@ -320,8 +320,8 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition",
                     active
-                      ? "bg-zinc-900 text-white dark:bg-white/12 dark:text-white"
-                      : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-200",
+                      ? "bg-indigo-600 text-white"
+                      : "text-zinc-600 hover:text-zinc-950",
                   )}
                 >
                   <span>{t.label}</span>
@@ -330,7 +330,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                       "rounded-full px-1.5 py-0.5 font-mono text-[10px]",
                       active
                         ? "bg-white/15 text-white"
-                        : "bg-zinc-100 text-zinc-500 dark:bg-white/[0.06] dark:text-zinc-400",
+                        : "bg-zinc-100 text-zinc-500",
                     )}
                   >
                     {t.count}
@@ -347,8 +347,8 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition",
               alertOnly
-                ? "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400 dark:hover:bg-white/[0.05]",
+                ? "border-amber-500/50 bg-amber-500/15 text-amber-700"
+                : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50",
             )}
           >
             <AlertTriangle className="h-3.5 w-3.5" />
@@ -364,24 +364,24 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter by name, domain, stack, email, tunnel..."
-            className="w-full rounded-xl border border-zinc-200 bg-white py-2 pl-9 pr-3 text-xs text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-100"
+            className="w-full rounded-xl border border-zinc-200 bg-white py-2 pl-9 pr-3 text-xs text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
       </div>
 
       {/* Websites Table */}
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-white/[0.08] dark:bg-[#111113]">
+      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs">
         {filteredItems.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-500">
               <Globe className="h-5 w-5" />
             </div>
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-sm font-semibold text-zinc-900">
               {data.counts.all === 0
                 ? "No websites tracked yet"
                 : "No websites match your active filters"}
             </h3>
-            <p className="mx-auto mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mx-auto mt-1 max-w-sm text-xs text-zinc-500">
               {data.counts.all === 0
                 ? "Add your first production, staging, or localhost website to store encrypted credentials, Cloudflare Tunnel config, GitHub links, and expiry alerts."
                 : "Try clearing the search query, switching status tabs, or disabling the Expiry Alerts filter."}
@@ -393,7 +393,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                   setEditingWebsite(null);
                   setEditorOpen(true);
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add First Website
@@ -406,7 +406,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                   setAlertOnly(false);
                   setSearchQuery("");
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-white/10 dark:text-zinc-300 dark:hover:bg-white/[0.05]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
               >
                 Reset Filters
               </button>
@@ -416,7 +416,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-zinc-400">
+                <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                   <th className="px-4 py-3">Website & Domain</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Tech Stack & Email</th>
@@ -426,7 +426,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-zinc-100">
                 {filteredItems.map((site) => {
                   const href = /^https?:\/\//i.test(site.url)
                     ? site.url
@@ -435,11 +435,11 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                     <tr
                       key={site.id}
                       onClick={() => void openDetailById(site.id)}
-                      className="group cursor-pointer transition hover:bg-zinc-50/90 dark:hover:bg-white/[0.03]"
+                      className="group cursor-pointer transition hover:bg-zinc-50/90"
                     >
                       <td className="px-4 py-3.5">
                         <div className="flex flex-col">
-                          <span className="font-semibold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-100 dark:group-hover:text-indigo-400">
+                          <span className="font-semibold text-zinc-900 group-hover:text-indigo-600">
                             {site.name}
                           </span>
                           <a
@@ -447,7 +447,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                             target="_blank"
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="mt-0.5 inline-flex w-fit items-center gap-1 font-mono text-[11px] text-zinc-500 hover:text-indigo-600 hover:underline dark:text-zinc-400 dark:hover:text-indigo-400"
+                            className="mt-0.5 inline-flex w-fit items-center gap-1 font-mono text-[11px] text-zinc-500 hover:text-indigo-600 hover:underline"
                           >
                             {site.url}
                             <ExternalLink className="h-2.5 w-2.5" />
@@ -463,8 +463,8 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                               className={cn(
                                 "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
                                 liveStatusMap[site.id].online
-                                  ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                                  : "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300",
+                                  ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700"
+                                  : "border-rose-500/35 bg-rose-500/12 text-rose-700",
                               )}
                               title={`${liveStatusMap[site.id].latencyMs}ms`}
                             >
@@ -476,10 +476,10 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
 
                       <td className="px-4 py-3.5">
                         <div className="max-w-[210px] space-y-0.5">
-                          <p className="truncate font-medium text-zinc-700 dark:text-zinc-300">
+                          <p className="truncate font-medium text-zinc-700">
                             {site.techStack || "—"}
                           </p>
-                          <p className="truncate font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+                          <p className="truncate font-mono text-[11px] text-zinc-400">
                             {site.primaryEmail || "No email set"}
                           </p>
                         </div>
@@ -498,7 +498,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                           {site.hasEncryptedSecrets && (
                             <span
                               title="AES-256-GCM encrypted credentials stored"
-                              className="inline-flex items-center gap-1 rounded-md border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] text-indigo-700 dark:text-indigo-300"
+                              className="inline-flex items-center gap-1 rounded-md border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] text-indigo-700"
                             >
                               <Lock className="h-2.5 w-2.5" />
                               Vault
@@ -507,7 +507,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                           {site.cloudflareTunnelId && (
                             <span
                               title={`Cloudflare Tunnel: ${site.cloudflareTunnelId}`}
-                              className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-700 dark:text-amber-300"
+                              className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-700"
                             >
                               <Cloud className="h-2.5 w-2.5" />
                               CF
@@ -519,7 +519,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                           {site.customFieldCount > 0 && (
                             <span
                               title={`${site.customFieldCount} custom fields`}
-                              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300"
+                              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600"
                             >
                               <Layers className="h-2.5 w-2.5" />
                               {site.customFieldCount}
@@ -537,7 +537,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                             type="button"
                             onClick={() => void openDetailById(site.id)}
                             title="View Details & Secrets"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
@@ -545,7 +545,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                             type="button"
                             onClick={() => void handleEditFromRow(site.id)}
                             title="Edit Website"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
@@ -561,7 +561,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                               }
                             }}
                             title="Delete Website"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-600 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400 dark:hover:text-red-400"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-600"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -610,7 +610,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-emerald-500/35 bg-zinc-950 px-4 py-2.5 text-xs font-medium text-emerald-300 shadow-xl dark:bg-[#141417]"
+          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-emerald-500/35 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 shadow-xl"
         >
           {toast}
         </div>

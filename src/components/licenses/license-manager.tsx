@@ -283,7 +283,7 @@ export function LicenseManager() {
       </div>
 
       {failed ? (
-            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchList()}>
+            <button type="button" className="text-sm text-indigo-600" onClick={() => void fetchList()}>
               Could not load records. Retry
             </button>
           ) : loading ? (

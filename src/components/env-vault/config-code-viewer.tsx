@@ -28,9 +28,9 @@ function renderHighlightedLine(line: string, format: EnvConfigFormat): React.Rea
       const val = line.slice(eqIdx + 1);
       return (
         <>
-          <span className="text-sky-400">{key}</span>
+          <span className="text-sky-700">{key}</span>
           <span className="text-slate-500">=</span>
-          <span className="text-emerald-400">{val}</span>
+          <span className="text-emerald-700">{val}</span>
         </>
       );
     }
@@ -42,9 +42,9 @@ function renderHighlightedLine(line: string, format: EnvConfigFormat): React.Rea
       return (
         <>
           <span>{match[1]}</span>
-          <span className="text-sky-400">&quot;{match[2]}&quot;</span>
+          <span className="text-sky-700">&quot;{match[2]}&quot;</span>
           <span className="text-slate-500">{match[3]}</span>
-          <span className="text-amber-300">{match[4]}</span>
+          <span className="text-amber-700">{match[4]}</span>
         </>
       );
     }
@@ -56,9 +56,9 @@ function renderHighlightedLine(line: string, format: EnvConfigFormat): React.Rea
       return (
         <>
           <span>{match[1]}</span>
-          <span className="text-violet-400">{match[2]}</span>
+          <span className="text-violet-700">{match[2]}</span>
           <span>{match[3]}</span>
-          <span className="text-emerald-300">{match[4]}</span>
+          <span className="text-emerald-700">{match[4]}</span>
         </>
       );
     }
@@ -71,15 +71,15 @@ function renderHighlightedLine(line: string, format: EnvConfigFormat): React.Rea
       const rest = line.slice(colonIdx + 1);
       return (
         <>
-          <span className="text-sky-400">{key}</span>
+          <span className="text-sky-700">{key}</span>
           <span className="text-slate-500">:</span>
-          <span className="text-emerald-300">{rest}</span>
+          <span className="text-emerald-700">{rest}</span>
         </>
       );
     }
   }
 
-  return <span className="text-slate-200">{line}</span>;
+  return <span className="text-slate-700">{line}</span>;
 }
 
 export function ConfigCodeViewer({
@@ -115,17 +115,17 @@ export function ConfigCodeViewer({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-slate-950 text-slate-100",
+        "overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-white text-slate-700",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-3 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
         <div className="flex items-center gap-2 min-w-0">
-          <FileCode2 className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-          <span className="truncate font-mono text-xs font-medium text-slate-200">
+          <FileCode2 className="h-3.5 w-3.5 shrink-0 text-sky-700" />
+          <span className="truncate font-mono text-xs font-medium text-slate-700">
             {filename}
           </span>
-          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-400">
+          <span className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-700">
             {format}
           </span>
         </div>
@@ -133,7 +133,7 @@ export function ConfigCodeViewer({
           <button
             type="button"
             onClick={() => setRevealed((r) => !r)}
-            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200 hover:text-indigo-800"
           >
             {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             {revealed ? "Mask" : "Reveal"}
@@ -141,10 +141,10 @@ export function ConfigCodeViewer({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200 hover:text-indigo-800"
           >
             {copied ? (
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-emerald-700" />
             ) : (
               <Copy className="h-3.5 w-3.5" />
             )}
@@ -153,7 +153,7 @@ export function ConfigCodeViewer({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200 hover:text-indigo-800"
           >
             <Download className="h-3.5 w-3.5" />
             Download
@@ -166,7 +166,7 @@ export function ConfigCodeViewer({
           <table className="w-full border-collapse">
             <tbody>
               {lines.map((line, idx) => (
-                <tr key={idx} className="hover:bg-slate-900/60">
+                <tr key={idx} className="hover:bg-slate-50">
                   <td className="w-8 select-none pr-3 text-right text-[11px] text-slate-600 align-top">
                     {idx + 1}
                   </td>
@@ -178,11 +178,11 @@ export function ConfigCodeViewer({
             </tbody>
           </table>
         ) : (
-          <div className="flex flex-col items-center justify-center gap-2 py-8 text-center text-slate-400">
+          <div className="flex flex-col items-center justify-center gap-2 py-8 text-center text-slate-700">
             <p className="text-xs">
               Encrypted AES-256-GCM snapshot ({lines.length} lines). Click{" "}
-              <span className="font-semibold text-slate-200">Reveal</span> to inspect or{" "}
-              <span className="font-semibold text-slate-200">Copy / Download</span> directly.
+              <span className="font-semibold text-slate-700">Reveal</span> to inspect or{" "}
+              <span className="font-semibold text-slate-700">Copy / Download</span> directly.
             </p>
           </div>
         )}

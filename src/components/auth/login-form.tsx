@@ -12,11 +12,8 @@ import {
   EyeOff,
   KeyRound,
   Lock,
-  Moon,
   Smartphone,
-  Sun,
 } from "lucide-react";
-import { useTheme } from "@/components/theme-provider";
 
 interface LoginFormProps {
   workspaceName: string;
@@ -26,7 +23,6 @@ interface LoginFormProps {
 export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { theme, toggleTheme } = useTheme();
 
   const reason = searchParams.get("reason");
 
@@ -99,16 +95,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[var(--bg-canvas)] px-5 py-16">
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label="Toggle theme"
-        className="fixed right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-100"
-      >
-        {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      </button>
-
+    <div className="relative flex min-h-screen flex-col items-center justify-center auth-canvas px-5 py-16">
       <div className="relative z-10 w-full max-w-[410px]">
         <header className="mb-7">
           <EagleBrand large />
@@ -118,7 +105,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
         </header>
 
         {reason === "locked" && (
-          <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 dark:text-amber-300">
+          <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700">
             <Clock className="h-4 w-4 shrink-0" />
             <span>
               Your session is locked. Sign in again to resume work.
@@ -126,11 +113,11 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
           </div>
         )}
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#111113] dark:shadow-2xl dark:shadow-black/40">
+        <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-300"
+              className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -140,7 +127,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
           {stage === "password" ? (
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div>
-                <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                <h2 className="text-lg font-semibold text-zinc-900">
                   Sign in
                 </h2>
               </div>
@@ -148,7 +135,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
               <div className="space-y-1.5">
                 <label
                   htmlFor="login-master-password"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-zinc-700"
                 >
                   Master Password
                 </label>
@@ -162,14 +149,14 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
                     autoComplete="current-password"
                     value={masterPassword}
                     onChange={(e) => setMasterPassword(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2.5 pl-9 pr-10 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2.5 pl-9 pr-10 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                     placeholder="Enter your password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
                     aria-label={showPw ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
                   >
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -179,7 +166,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
               <button
                 type="submit"
                 disabled={loading || !masterPassword}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
               >
                 {loading ? "Checking password…" : "Continue"}
                 <ArrowRight className="h-4 w-4" />
@@ -189,12 +176,12 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
             <form onSubmit={handleMfaSubmit} className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                  <h2 className="text-lg font-semibold text-zinc-900">
                     {mfaMethod === "totp"
                       ? "TOTP Verification"
                       : "Backup Recovery Code"}
                   </h2>
-                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-0.5 text-xs text-zinc-500">
                     {mfaMethod === "totp"
                       ? "Enter the 6-digit code from Google Authenticator or Authy."
                       : "Enter one of your unused single-use offline recovery codes."}
@@ -206,7 +193,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="login-totp-code"
-                    className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                    className="flex items-center gap-1.5 text-xs font-medium text-zinc-700"
                   >
                     <Smartphone className="h-3.5 w-3.5 text-indigo-500" />
                     6-Digit Authenticator Code
@@ -223,7 +210,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
                     onChange={(e) =>
                       setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                     }
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                     placeholder="000000"
                   />
                 </div>
@@ -231,7 +218,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="login-recovery-code"
-                    className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                    className="flex items-center gap-1.5 text-xs font-medium text-zinc-700"
                   >
                     <KeyRound className="h-3.5 w-3.5 text-amber-500" />
                     Offline Backup Recovery Code
@@ -243,7 +230,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
                     required
                     value={mfaCode}
                     onChange={(e) => setMfaCode(e.target.value.toUpperCase())}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-center font-mono text-sm tracking-widest text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-center font-mono text-sm tracking-widest text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                     placeholder="XXXX-XXXX-XXXX"
                   />
                 </div>
@@ -257,13 +244,13 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
                     ? mfaCode.length !== 6
                     : mfaCode.trim().length < 12)
                 }
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
               >
                 {loading ? "Unlocking Vault..." : "Unlock Control Center"}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <div className="flex items-center justify-between border-t border-zinc-200 pt-3 text-xs dark:border-white/10">
+              <div className="flex items-center justify-between border-t border-zinc-200 pt-3 text-xs">
                 <button
                   type="button"
                   onClick={() => {
@@ -271,7 +258,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
                     setMfaCode("");
                     setError(null);
                   }}
-                  className="inline-flex items-center gap-1 text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  className="inline-flex items-center gap-1 text-zinc-500 transition hover:text-zinc-900"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Back
                 </button>
@@ -282,7 +269,7 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
                     setMfaCode("");
                     setError(null);
                   }}
-                  className="font-medium text-indigo-600 transition hover:underline dark:text-indigo-400"
+                  className="font-medium text-indigo-600 transition hover:underline"
                 >
                   {mfaMethod === "totp"
                     ? "Use backup recovery code"

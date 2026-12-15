@@ -30,10 +30,10 @@ interface AssetOption {
 }
 
 const CRIT_BADGE: Record<DependencyCriticality, string> = {
-  low: "bg-slate-500/15 text-slate-300 border-slate-500/30",
-  medium: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-  high: "bg-orange-500/15 text-orange-400 border-orange-500/30",
-  critical: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+  low: "bg-slate-500/15 text-slate-700 border-slate-500/30",
+  medium: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+  high: "bg-orange-500/15 text-orange-700 border-orange-500/30",
+  critical: "bg-rose-500/15 text-rose-700 border-rose-500/30",
 };
 
 function resourceIcon(type: DependencyType) {
@@ -379,7 +379,7 @@ export function DependencyMapManager() {
                         height={36}
                         rx={8}
                         fill={active ? "rgba(99,102,241,0.2)" : "rgba(148,163,184,0.08)"}
-                        stroke={active ? "#6366f1" : "rgba(148,163,184,0.3)"}
+                        stroke={active ? "#3164d9" : "rgba(148,163,184,0.3)"}
                         strokeWidth={active ? 1.8 : 1.2}
                       />
                       <text

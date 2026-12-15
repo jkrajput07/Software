@@ -228,14 +228,14 @@ export function SessionLockGuard({
   return (
     <div
       role="status"
-      className="fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-xl border border-amber-500/40 bg-white px-4 py-3 text-xs shadow-xl dark:bg-[#141417]"
+      className="fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-xl border border-amber-500/40 bg-white px-4 py-3 text-xs shadow-xl"
     >
       <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
       <div>
-        <p className="font-medium text-zinc-900 dark:text-zinc-100">
+        <p className="font-medium text-zinc-900">
           Auto-locking vault in {formatCountdown(warningSeconds)}
         </p>
-        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+        <p className="text-[11px] text-zinc-500">
           Click below to extend your session before it locks.
         </p>
       </div>
@@ -244,7 +244,7 @@ export function SessionLockGuard({
         onClick={() => {
           extendSession();
         }}
-        className="rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+        className="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-indigo-700"
       >
         Extend Session
       </button>
@@ -252,7 +252,7 @@ export function SessionLockGuard({
         type="button"
         onClick={() => void triggerAutoLock()}
         aria-label="Lock now"
-        className="rounded-lg border border-zinc-200 p-1.5 text-zinc-500 hover:text-zinc-900 dark:border-white/10 dark:text-zinc-400 dark:hover:text-white"
+        className="rounded-lg border border-zinc-200 p-1.5 text-zinc-500 hover:text-zinc-900"
       >
         <Lock className="h-3.5 w-3.5" />
       </button>

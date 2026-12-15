@@ -348,7 +348,7 @@ export function SshVpnManager() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-5">
           {failed ? (
-            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchList()}>
+            <button type="button" className="text-sm text-indigo-600" onClick={() => void fetchList()}>
               Could not load records. Retry
             </button>
           ) : loading ? (
@@ -430,16 +430,16 @@ export function SshVpnManager() {
               </div>
 
               {selected.privateKey && (
-                <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
-                  <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-3 py-2">
-                    <span className="font-mono text-xs text-slate-200">
+                <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                  <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-2">
+                    <span className="font-mono text-xs text-slate-700">
                       Private Key (.pem / .ppk)
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => setRevealKey((r) => !r)}
-                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100"
                       >
                         {revealKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         {revealKey ? "Mask" : "Reveal"}
@@ -447,7 +447,7 @@ export function SshVpnManager() {
                       <button
                         type="button"
                         onClick={() => copyText("pem", selected.privateKey!)}
-                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100"
                       >
                         <Copy className="h-3.5 w-3.5" />
                         {copiedId === "pem" ? "Copied" : "Copy"}
@@ -457,30 +457,30 @@ export function SshVpnManager() {
                         onClick={() =>
                           downloadText(`${selected.name.replace(/\s+/g, "_")}.pem`, selected.privateKey!)
                         }
-                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Download .pem
                       </button>
                     </div>
                   </div>
-                  <pre className="max-h-56 overflow-auto p-3 font-mono text-xs text-emerald-300">
+                  <pre className="max-h-56 overflow-auto p-3 font-mono text-xs text-emerald-700">
                     {revealKey ? selected.privateKey : "•••••••••••••••••••••••••••••••• (Encrypted PEM Key)"}
                   </pre>
                 </div>
               )}
 
               {selected.vpnConfig && (
-                <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
-                  <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-3 py-2">
-                    <span className="font-mono text-xs text-slate-200">
+                <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                  <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-2">
+                    <span className="font-mono text-xs text-slate-700">
                       VPN Profile Config
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => copyText("vpn", selected.vpnConfig!)}
-                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100"
                       >
                         <Copy className="h-3.5 w-3.5" />
                         {copiedId === "vpn" ? "Copied" : "Copy"}
@@ -493,14 +493,14 @@ export function SshVpnManager() {
                             selected.vpnConfig!,
                           )
                         }
-                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Download
                       </button>
                     </div>
                   </div>
-                  <pre className="max-h-48 overflow-auto p-3 font-mono text-xs text-sky-300">
+                  <pre className="max-h-48 overflow-auto p-3 font-mono text-xs text-sky-700">
                     {revealKey ? selected.vpnConfig : "•••••••••••••••••••••••••••••••• (Encrypted VPN Config)"}
                   </pre>
                 </div>

@@ -48,7 +48,7 @@ export function DashboardCharts({
 }: DashboardChartsProps) {
   // 1. Asset Distribution Bar Chart Data
   const assetSeries = [
-    { label: "Websites", value: kpis.websites, color: "#6366f1", bg: "bg-indigo-500" },
+    { label: "Websites", value: kpis.websites, color: "#3164d9", bg: "bg-indigo-500" },
     { label: "Software", value: kpis.software, color: "#0ea5e9", bg: "bg-sky-500" },
     { label: "Passwords", value: kpis.passwords, color: "#10b981", bg: "bg-emerald-500" },
     { label: "Data Entries", value: kpis.dataEntries, color: "#8b5cf6", bg: "bg-violet-500" },
@@ -65,7 +65,7 @@ export function DashboardCharts({
 
   const envSegments = [
     { label: "Production / Live", value: envLive, color: "#10b981", dot: "bg-emerald-500" },
-    { label: "Staging / Server", value: envStagingServer, color: "#6366f1", dot: "bg-indigo-500" },
+    { label: "Staging / Server", value: envStagingServer, color: "#3164d9", dot: "bg-indigo-500" },
     { label: "Localhost / Dev", value: envLocal, color: "#64748b", dot: "bg-slate-500" },
   ];
 
@@ -94,10 +94,10 @@ export function DashboardCharts({
   const gaugeDashOffset = gaugeCircumference * (1 - postureScore / 100);
   const postureTone =
     postureScore >= 80
-      ? { stroke: "#10b981", text: "text-emerald-600 dark:text-emerald-400", label: "Strong Posture" }
+      ? { stroke: "#10b981", text: "text-emerald-600", label: "Strong Posture" }
       : postureScore >= 55
-        ? { stroke: "#f59e0b", text: "text-amber-600 dark:text-amber-400", label: "Needs Attention" }
-        : { stroke: "#ef4444", text: "text-rose-600 dark:text-rose-400", label: "Action Required" };
+        ? { stroke: "#f59e0b", text: "text-amber-600", label: "Needs Attention" }
+        : { stroke: "#ef4444", text: "text-rose-600", label: "Action Required" };
 
   return (
     <section
@@ -105,17 +105,17 @@ export function DashboardCharts({
       className="grid grid-cols-1 gap-4 lg:grid-cols-3"
     >
       {/* Chart 1: Asset Inventory Bar Chart */}
-      <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800/80 dark:bg-[#0f1623]">
+      <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600">
               <BarChart3 className="h-3.5 w-3.5" />
             </div>
             <div>
-              <h3 className="text-xs font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+              <h3 className="text-xs font-semibold tracking-tight text-slate-900">
                 Asset Inventory Distribution
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 {totalAssets.toLocaleString()} tracked items across modules
               </p>
             </div>
@@ -129,17 +129,17 @@ export function DashboardCharts({
             return (
               <div key={item.label} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
+                  <span className="font-medium text-slate-700">
                     {item.label}
                   </span>
-                  <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    <strong className="font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-mono text-[11px] text-slate-500">
+                    <strong className="font-semibold text-slate-900">
                       {item.value}
                     </strong>{" "}
                     ({pct}%)
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800/80">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${item.bg}`}
                     style={{ width: `${widthPct}%` }}
@@ -152,16 +152,16 @@ export function DashboardCharts({
       </div>
 
       {/* Chart 2: Infrastructure Environment Donut Chart */}
-      <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800/80 dark:bg-[#0f1623]">
+      <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
             <PieChart className="h-3.5 w-3.5" />
           </div>
           <div>
-            <h3 className="text-xs font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+            <h3 className="text-xs font-semibold tracking-tight text-slate-900">
               Environment Breakdown
             </h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-slate-500">
               Websites &amp; software deployment footprint
             </p>
           </div>
@@ -176,7 +176,7 @@ export function DashboardCharts({
                 r={radius}
                 fill="none"
                 strokeWidth="10"
-                className="stroke-slate-100 dark:stroke-slate-800"
+                className="stroke-slate-100"
               />
               {envTotal > 0 &&
                 envSegments.map((seg) => {
@@ -202,7 +202,7 @@ export function DashboardCharts({
                 })}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-mono text-xl font-bold text-slate-900 dark:text-slate-50">
+              <span className="font-mono text-xl font-bold text-slate-900">
                 {envTotal}
               </span>
               <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
@@ -218,11 +218,11 @@ export function DashboardCharts({
                 <div key={seg.label} className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 truncate">
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${seg.dot}`} />
-                    <span className="truncate text-slate-600 dark:text-slate-300">
+                    <span className="truncate text-slate-600">
                       {seg.label}
                     </span>
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-900">
                     {seg.value} <span className="font-normal text-slate-400">({pct}%)</span>
                   </span>
                 </div>
@@ -233,16 +233,16 @@ export function DashboardCharts({
       </div>
 
       {/* Chart 3: Vault Security & Renewal Posture Gauge */}
-      <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800/80 dark:bg-[#0f1623]">
+      <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600">
             <ShieldCheck className="h-3.5 w-3.5" />
           </div>
           <div>
-            <h3 className="text-xs font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+            <h3 className="text-xs font-semibold tracking-tight text-slate-900">
               Vault Security Posture
             </h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-slate-500">
               MFA, recovery codes, passwords &amp; renewals
             </p>
           </div>
@@ -256,7 +256,7 @@ export function DashboardCharts({
                 fill="none"
                 strokeWidth="10"
                 strokeLinecap="round"
-                className="stroke-slate-100 dark:stroke-slate-800"
+                className="stroke-slate-100"
               />
               <path
                 d="M 14 60 A 46 46 0 0 1 106 60"
@@ -269,7 +269,7 @@ export function DashboardCharts({
               />
             </svg>
             <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
-              <span className="font-mono text-2xl font-bold text-slate-900 dark:text-slate-50">
+              <span className="font-mono text-2xl font-bold text-slate-900">
                 {postureScore}%
               </span>
               <span className={`text-[11px] font-semibold ${postureTone.text}`}>
@@ -278,24 +278,24 @@ export function DashboardCharts({
             </div>
           </div>
 
-          <div className="mt-4 grid w-full grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center dark:border-slate-800/80">
+          <div className="mt-4 grid w-full grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center">
             <div>
-              <div className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <div className="font-mono text-xs font-semibold text-slate-900">
                 {security.totpEnabled ? "Active" : "Off"}
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">2FA MFA</div>
+              <div className="text-[10px] text-slate-500">2FA MFA</div>
             </div>
             <div>
-              <div className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <div className="font-mono text-xs font-semibold text-slate-900">
                 {security.remainingRecoveryCodes}/10
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Recovery</div>
+              <div className="text-[10px] text-slate-500">Recovery</div>
             </div>
             <div>
-              <div className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <div className="font-mono text-xs font-semibold text-slate-900">
                 {totalAlerts}
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Alerts</div>
+              <div className="text-[10px] text-slate-500">Alerts</div>
             </div>
           </div>
         </div>

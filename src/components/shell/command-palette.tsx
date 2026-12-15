@@ -12,15 +12,12 @@ import {
   HardDrive,
   KeyRound,
   Lock,
-  Moon,
   Package,
   PanelLeft,
   Receipt,
   Search,
-  Sun,
   Terminal,
 } from "lucide-react";
-import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-items";
 import type { GlobalSearchResult } from "@/app/api/search/route";
@@ -61,7 +58,6 @@ export function CommandPalette({
   onLockNow,
 }: CommandPaletteProps) {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
@@ -138,17 +134,6 @@ export function CommandPalette({
 
     const commandActions: PaletteAction[] = [
       {
-        id: "cmd:theme",
-        group: "Commands" as const,
-        title: `Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`,
-        subtitle: "Toggle enterprise UI appearance",
-        icon: theme === "dark" ? Sun : Moon,
-        onSelect: () => {
-          toggleTheme();
-          onClose();
-        },
-      },
-      {
         id: "cmd:sidebar",
         group: "Commands" as const,
         title: "Toggle Sidebar",
@@ -190,7 +175,7 @@ export function CommandPalette({
     }));
 
     return [...dbActions, ...navActions, ...commandActions];
-  }, [query, searchResults, theme, router, onClose, toggleTheme, onToggleSidebar, onLockNow]);
+  }, [query, searchResults, router, onClose, onToggleSidebar, onLockNow]);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -245,11 +230,11 @@ export function CommandPalette({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs shadow-2xl dark:border-white/15 dark:bg-[#111113]"
+        className="w-full max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-white/10">
+        <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-zinc-400" />
           <input
             ref={inputRef}
@@ -257,14 +242,14 @@ export function CommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search websites, software, data entries, vault titles, or commands..."
-            className="w-full bg-transparent text-sm text-zinc-900 placeholder-zinc-400 outline-none dark:text-zinc-100 dark:placeholder-zinc-500"
+            className="w-full bg-transparent text-sm text-zinc-900 placeholder-zinc-400 outline-none"
           />
           {searching && (
             <span className="shrink-0 font-mono text-[10px] text-zinc-400">
               Searching...
             </span>
           )}
-          <kbd className="shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:border-white/10 dark:bg-[#09090B]">
+          <kbd className="shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
             ESC
           </kbd>
         </div>
@@ -272,13 +257,13 @@ export function CommandPalette({
         {/* Results & Commands */}
         <div className="max-h-[360px] overflow-y-auto p-2">
           {actions.length === 0 ? (
-            <div className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="py-10 text-center text-xs text-zinc-500">
               No matching assets or commands for &ldquo;{query}&rdquo;.
             </div>
           ) : (
             Array.from(grouped.entries()).map(([groupName, groupItems]) => (
               <div key={groupName} className="mb-2 last:mb-0">
-                <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                   {groupName}
                 </div>
                 {groupItems.map((item) => {
@@ -294,8 +279,8 @@ export function CommandPalette({
                       className={cn(
                         "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition",
                         active
-                          ? "bg-zinc-100 text-zinc-950 dark:bg-white/[0.08] dark:text-white"
-                          : "text-zinc-700 dark:text-zinc-300",
+                          ? "bg-zinc-100 text-zinc-950"
+                          : "text-zinc-700",
                       )}
                     >
                       <div className="flex min-w-0 items-center gap-3">
@@ -303,15 +288,15 @@ export function CommandPalette({
                           className={cn(
                             "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border",
                             active
-                              ? "border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                              : "border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400",
+                              ? "border-indigo-500/40 bg-indigo-500/10 text-indigo-600"
+                              : "border-zinc-200 bg-zinc-50 text-zinc-500",
                           )}
                         >
                           <Icon className="h-3.5 w-3.5" />
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-xs font-medium">{item.title}</p>
-                          <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+                          <p className="truncate text-[11px] text-zinc-500">
                             {item.subtitle}
                           </p>
                         </div>
@@ -328,7 +313,7 @@ export function CommandPalette({
         </div>
 
         {/* Footer Hints */}
-        <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-4 py-2 text-[11px] text-zinc-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400">
+        <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-4 py-2 text-[11px] text-zinc-500">
           <div className="flex items-center gap-3">
             <span>
               <kbd className="font-mono">↑↓</kbd> Navigate

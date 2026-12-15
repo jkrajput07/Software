@@ -5,11 +5,8 @@ import { usePathname } from "next/navigation";
 import {
   Clock,
   Lock,
-  Moon,
   Search,
-  Sun,
 } from "lucide-react";
-import { useTheme } from "@/components/theme-provider";
 import { formatCountdown } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-items";
 
@@ -25,7 +22,6 @@ export function Topbar({
   onLockNow,
 }: TopbarProps) {
   const pathname = usePathname();
-  const { theme, toggleTheme } = useTheme();
 
   const currentNav =
     NAV_ITEMS.find((item) =>
@@ -35,10 +31,10 @@ export function Topbar({
   const isLowTime = remainingSeconds <= 60;
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-4 border-b border-slate-200/80 bg-white/85 px-3 sm:px-6 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0b101b]/85">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-4 border-b border-slate-200/80 bg-white/85 px-3 sm:px-6 backdrop-blur-md">
       {/* Left: Active Module Breadcrumb */}
       <div className="flex min-w-0 items-center gap-2">
-        <h1 className="truncate text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <h1 className="truncate text-base font-semibold tracking-tight text-zinc-900">
           {currentNav.label}
         </h1>
       </div>
@@ -48,25 +44,25 @@ export function Topbar({
         type="button"
         onClick={onOpenSearch}
         aria-label="Search workspace" data-testid="global-search-trigger"
-        className="flex ml-auto shrink-0 md:shrink md:ml-0 md:w-full max-w-sm items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-500 transition hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-white/20 dark:hover:bg-[#18181B]"
+        className="flex ml-auto shrink-0 md:shrink md:ml-0 md:w-full max-w-sm items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-500 transition hover:border-zinc-300 hover:bg-zinc-100/70"
       >
         <span className="inline-flex items-center gap-2 truncate">
           <Search className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
           <span className="hidden md:block truncate">Search assets, vaults, commands...</span>
         </span>
-        <kbd className="hidden lg:inline ml-3 shrink-0 rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400">
+        <kbd className="hidden lg:inline ml-3 shrink-0 rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500">
           Ctrl K
         </kbd>
       </button>
 
-      {/* Right: Auto-lock indicator, theme toggle, lock button */}
+      {/* Right: Auto-lock indicator, lock button */}
       <div className="flex items-center gap-2">
         <div
           title="Auto-lock inactivity countdown"
           className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] sm:inline-flex ${
             isLowTime
-              ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300"
-              : "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400"
+              ? "border-amber-500/40 bg-amber-500/10 text-amber-600"
+              : "border-zinc-200 bg-zinc-50 text-zinc-600"
           }`}
         >
           <Clock className="h-3 w-3" />
@@ -75,24 +71,10 @@ export function Topbar({
 
         <button
           type="button"
-          onClick={toggleTheme}
-          aria-label="Toggle dark/light theme"
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100"
-        >
-          {theme === "dark" ? (
-            <Sun className="h-3.5 w-3.5" />
-          ) : (
-            <Moon className="h-3.5 w-3.5" />
-          )}
-        </button>
-
-        <button
-          type="button"
           onClick={onLockNow}
           aria-label="Lock vault"
           title="Lock Vault Now (Ctrl+Shift+L)"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950"
         >
           <Lock className="h-3.5 w-3.5" />
           <span className="hidden md:inline">Lock</span>

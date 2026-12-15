@@ -2,7 +2,32 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
-@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-indigo-50: #eef4ff;
+  --color-indigo-100: #dce8ff;
+  --color-indigo-200: #bcd2ff;
+  --color-indigo-300: #92b6ff;
+  --color-indigo-400: #608ef9;
+  --color-indigo-500: #3164d9;
+  --color-indigo-600: #2354c5;
+  --color-indigo-700: #1c46aa;
+  --color-indigo-800: #193c8b;
+  --color-indigo-900: #183471;
+  --color-indigo-950: #102451;
+  --color-zinc-50: #f6f8fc;
+  --color-zinc-100: #edf2f8;
+  --color-zinc-200: #dbe3ee;
+  --color-zinc-300: #c0cede;
+  --color-zinc-400: #708199;
+  --color-zinc-500: #586b84;
+  --color-zinc-600: #465970;
+  --color-zinc-700: #334760;
+  --color-zinc-800: #20334e;
+  --color-zinc-900: #14253e;
+  --color-zinc-950: #0c1b31;
+  --shadow-xs: 0 1px 2px #15305908, 0 4px 14px #15305905;
+}
 
 @theme inline {
   --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -11,33 +36,20 @@
 
 :root {
   color-scheme: light;
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #f3f6fb;
   --bg-surface: #ffffff;
   --bg-subtle: #f1f5f9;
-  --border-subtle: #e2e8f0;
+  --border-subtle: #dbe3ee;
   --border-strong: #cbd5e1;
-  --text-primary: #0f172a;
+  --text-primary: #14253e;
   --text-secondary: #475569;
-  --text-muted: #64748b;
-  --accent: #4f46e5;
-  --surface: #f8fafc;
+  --text-muted: #586b84;
+  --accent: #2354c5;
+  --surface: #f3f6fb;
   --surface-elevated: #ffffff;
 }
 
-.dark {
-  color-scheme: dark;
-  --bg-canvas: #090d16;
-  --bg-surface: #0f1623;
-  --bg-subtle: #161f30;
-  --border-subtle: rgba(148, 163, 184, 0.12);
-  --border-strong: rgba(148, 163, 184, 0.22);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent: #6366f1;
-  --surface: #0b101b;
-  --surface-elevated: #0f1623;
-}
+
 
 html,
 body {
@@ -86,4 +98,40 @@ tbody tr:focus-within { background-color: var(--bg-subtle); }
     transition-duration: .01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+@layer components {
+  .auth-canvas {
+    background: radial-gradient(ellipse at 20% 0%, #deebff, transparent 55%),
+      radial-gradient(ellipse at 95% 95%, #dcf4f2, transparent 48%), var(--bg-canvas);
+  }
+
+  .auth-canvas .bg-white.border {
+    box-shadow: 0 16px 48px -18px #17396830, 0 2px 5px #17396808;
+  }
+
+  main :is(h1, h2, h3) {
+    letter-spacing: -0.022em;
+    color: var(--text-primary);
+  }
+
+  thead th {
+    background-color: #f2f6fc;
+    color: #425877;
+    font-weight: 600;
+  }
+
+  main tbody tr:hover { background-color: #f5f9ff; }
+  :is(input, textarea)::placeholder { color: #697b92; }
+}
+
+:is(button, a).bg-indigo-600 {
+  box-shadow: inset 0 1px 0 #ffffff26, 0 2px 4px #163e951c;
+  font-weight: 600;
+}
+
+:is(input, textarea, select).border:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid #3164d922;
+  outline-offset: 0;
 }

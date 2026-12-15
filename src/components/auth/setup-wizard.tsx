@@ -14,11 +14,8 @@ import {
   EyeOff,
   KeyRound,
   Lock,
-  Moon,
   Smartphone,
-  Sun,
 } from "lucide-react";
-import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
 interface TotpInfo {
@@ -50,7 +47,6 @@ function evaluatePasswordStrength(pw: string): {
 
 export function SetupWizard() {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [workspaceName, setWorkspaceName] = useState("Eagle Eye");
@@ -191,26 +187,16 @@ export function SetupWizard() {
   ] as const;
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#FAFAFA] px-4 py-10 dark:bg-[#09090B]">
+    <div className="relative flex min-h-screen flex-col items-center justify-center auth-canvas px-4 py-10">
       {/* Subtle grid background */}
       <div
-        className="pointer-events-none fixed inset-0 opacity-[0.035] dark:opacity-[0.06]"
+        className="pointer-events-none fixed inset-0 opacity-[0.035]"
         style={{
           backgroundImage:
             "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
           backgroundSize: "32px 32px",
         }}
       />
-
-      {/* Theme toggle top-right */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label="Toggle theme"
-        className="fixed right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-100"
-      >
-        {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      </button>
 
       <div className="relative z-10 w-full max-w-lg">
         <header className="mb-7">
@@ -229,10 +215,10 @@ export function SetupWizard() {
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition",
                   isActive
-                    ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"
+                    ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-600"
                     : isDone
-                      ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400"
-                      : "border-zinc-200 bg-white text-zinc-500 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-500",
+                      ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-600"
+                      : "border-zinc-200 bg-white text-zinc-500",
                 )}
               >
                 {isDone ? (
@@ -249,11 +235,11 @@ export function SetupWizard() {
         </div>
 
         {/* Main Card */}
-        <div className="rounded-xl border border-zinc-200 bg-white shadow-xs p-6 shadow-sm dark:border-white/10 dark:bg-[#111113] dark:shadow-2xl dark:shadow-black/40">
+        <div className="rounded-xl border border-zinc-200 bg-white shadow-xs p-6 shadow-sm">
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-300"
+              className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -263,10 +249,10 @@ export function SetupWizard() {
           {step === 1 && (
             <form onSubmit={handleStep1Submit} className="space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                <h2 className="text-base font-semibold text-zinc-900">
                   Configure Master Encryption Key
                 </h2>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 text-xs text-zinc-500">
                   Your Master Password derives the scrypt Key Encryption Key (KEK) that wraps your 256-bit vault DEK. It is never stored on disk.
                 </p>
               </div>
@@ -274,7 +260,7 @@ export function SetupWizard() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="workspace-name"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-zinc-700"
                 >
                   Workspace / Control Center Name
                 </label>
@@ -284,7 +270,7 @@ export function SetupWizard() {
                   required
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                   placeholder="Eagle Eye"
                 />
               </div>
@@ -292,7 +278,7 @@ export function SetupWizard() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="master-password"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-zinc-700"
                 >
                   Master Password (min. 12 characters)
                 </label>
@@ -305,14 +291,14 @@ export function SetupWizard() {
                     autoComplete="new-password"
                     value={masterPassword}
                     onChange={(e) => setMasterPassword(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2 pl-3 pr-10 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2 pl-3 pr-10 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                     placeholder="Enter a high-entropy passphrase"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
                     aria-label={showPw ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
                   >
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -328,13 +314,13 @@ export function SetupWizard() {
                             "h-1 flex-1 rounded-full transition-all",
                             i <= strength.score
                               ? strength.color
-                              : "bg-zinc-200 dark:bg-white/10",
+                              : "bg-zinc-200",
                           )}
                         />
                       ))}
                     </div>
-                    <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                      Strength: <span className="font-medium text-zinc-700 dark:text-zinc-200">{strength.label}</span>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      Strength: <span className="font-medium text-zinc-700">{strength.label}</span>
                     </p>
                   </div>
                 )}
@@ -343,7 +329,7 @@ export function SetupWizard() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="confirm-password"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-zinc-700"
                 >
                   Confirm Master Password
                 </label>
@@ -355,13 +341,13 @@ export function SetupWizard() {
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                   placeholder="Re-enter your Master Password"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                <label className="block text-xs font-medium text-zinc-700">
                   Session Auto-Lock Inactivity Timeout
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -373,8 +359,8 @@ export function SetupWizard() {
                       className={cn(
                         "rounded-lg border py-1.5 text-xs font-medium transition",
                         autoLockMinutes === mins
-                          ? "border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"
-                          : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400 dark:hover:bg-white/5",
+                          ? "border-indigo-500 bg-indigo-500/10 text-indigo-600"
+                          : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100",
                       )}
                     >
                       {mins} min
@@ -386,7 +372,7 @@ export function SetupWizard() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
               >
                 {loading ? "Deriving AES-256 Vault Keys..." : "Generate Vault & Continue"}
                 <ArrowRight className="h-4 w-4" />
@@ -397,15 +383,15 @@ export function SetupWizard() {
           {step === 2 && totpInfo && (
             <form onSubmit={handleStep2Submit} className="space-y-5">
               <div>
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                <h2 className="text-base font-semibold text-zinc-900">
                   Pair TOTP Authenticator
                 </h2>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 text-xs text-zinc-500">
                   Scan this locally-generated QR code with Google Authenticator, Authy, or any RFC 6238 TOTP app.
                 </p>
               </div>
 
-              <div className="flex flex-col items-center rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-white/10 dark:bg-[#09090B]">
+              <div className="flex flex-col items-center rounded-xl border border-zinc-200 bg-zinc-50 p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={totpInfo.qrDataUrl}
@@ -416,12 +402,12 @@ export function SetupWizard() {
                 />
 
                 <div className="mt-3 w-full">
-                  <div className="mb-1 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="mb-1 flex items-center justify-between text-[11px] text-zinc-500">
                     <span>Manual Setup Key (Base32)</span>
                     <button
                       type="button"
                       onClick={handleCopySecret}
-                      className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline"
                     >
                       {copiedSecret ? (
                         <>
@@ -436,7 +422,7 @@ export function SetupWizard() {
                   </div>
                   <div
                     data-testid="totp-manual-secret"
-                    className="break-all rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-center font-mono text-xs tracking-wider text-zinc-800 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-200"
+                    className="break-all rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-center font-mono text-xs tracking-wider text-zinc-800"
                   >
                     {totpInfo.secretBase32}
                   </div>
@@ -446,7 +432,7 @@ export function SetupWizard() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="totp-code"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-zinc-700"
                 >
                   Enter 6-Digit Verification Code
                 </label>
@@ -459,7 +445,7 @@ export function SetupWizard() {
                   required
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                   placeholder="000000"
                 />
               </div>
@@ -467,7 +453,7 @@ export function SetupWizard() {
               <button
                 type="submit"
                 disabled={loading || totpCode.length !== 6}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
               >
                 {loading ? "Verifying TOTP..." : "Verify & Generate Recovery Codes"}
                 <ArrowRight className="h-4 w-4" />
@@ -496,7 +482,7 @@ export function SetupWizard() {
                     setLoading(false);
                   }
                 }}
-                className="w-full rounded-lg border border-zinc-200 px-4 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100"
+                className="w-full rounded-lg border border-zinc-200 px-4 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50"
               >
                 Skip TOTP for now (Local / Clock Mismatch)
               </button>
@@ -506,23 +492,23 @@ export function SetupWizard() {
           {step === 3 && (
             <div className="space-y-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600">
                   <CheckCircle2 className="h-3 w-3" /> MFA Activated
                 </div>
-                <h2 className="mt-2 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                <h2 className="mt-2 text-base font-semibold text-zinc-900">
                   Save Your Offline Backup Recovery Codes
                 </h2>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 text-xs text-zinc-500">
                   These 10 single-use codes are shown once. Keep them offline to regain access if your authenticator device is lost.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-white/10 dark:bg-[#09090B]">
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
                 {recoveryCodes.map((code) => (
                   <div
                     key={code}
                     data-testid="recovery-code-item"
-                    className="rounded-md border border-zinc-200/80 bg-white px-2.5 py-1.5 text-center font-mono text-xs font-medium tracking-wider text-zinc-800 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-200"
+                    className="rounded-md border border-zinc-200/80 bg-white px-2.5 py-1.5 text-center font-mono text-xs font-medium tracking-wider text-zinc-800"
                   >
                     {code}
                   </div>
@@ -533,7 +519,7 @@ export function SetupWizard() {
                 <button
                   type="button"
                   onClick={handleCopyRecoveryCodes}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-200 dark:hover:bg-white/5"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
                 >
                   {copiedCodes ? (
                     <>
@@ -548,13 +534,13 @@ export function SetupWizard() {
                 <button
                   type="button"
                   onClick={handleDownloadRecoveryCodes}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-200 dark:hover:bg-white/5"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
                 >
                   <Download className="h-3.5 w-3.5" /> Download .txt
                 </button>
               </div>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3 text-xs text-zinc-600 dark:border-white/10 dark:bg-white/[0.02] dark:text-zinc-300">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3 text-xs text-zinc-600">
                 <input
                   type="checkbox"
                   checked={savedConfirmed}
@@ -570,7 +556,7 @@ export function SetupWizard() {
                 type="button"
                 disabled={!savedConfirmed}
                 onClick={handleFinish}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-40"
               >
                 Enter Control Center
                 <ArrowRight className="h-4 w-4" />

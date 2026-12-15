@@ -254,7 +254,7 @@ export function EnvVaultManager() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-5">
           {failed ? (
-            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchConfigs()}>
+            <button type="button" className="text-sm text-indigo-600" onClick={() => void fetchConfigs()}>
               Could not load records. Retry
             </button>
           ) : loading ? (

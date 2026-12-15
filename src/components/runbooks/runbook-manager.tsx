@@ -23,9 +23,9 @@ import {
 import { formatRelativeTime } from "@/lib/utils";
 
 const SEVERITY_BADGE: Record<RunbookSeverity, string> = {
-  routine: "bg-sky-500/15 text-sky-400 border-sky-500/30",
-  urgent: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-  emergency: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+  routine: "bg-sky-500/15 text-sky-700 border-sky-500/30",
+  urgent: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+  emergency: "bg-rose-500/15 text-rose-700 border-rose-500/30",
 };
 
 export function RunbookManager() {
@@ -371,7 +371,7 @@ export function RunbookManager() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-5">
           {failed ? (
-            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchRunbooks()}>
+            <button type="button" className="text-sm text-indigo-600" onClick={() => void fetchRunbooks()}>
               Could not load records. Retry
             </button>
           ) : loading ? (
@@ -490,26 +490,26 @@ export function RunbookManager() {
                     return (
                       <div
                         key={key}
-                        className="overflow-hidden rounded-lg border border-slate-800 bg-slate-950"
+                        className="overflow-hidden rounded-lg border border-slate-200 bg-white"
                       >
-                        <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5">
-                          <span className="text-xs font-medium text-slate-200">
+                        <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5">
+                          <span className="text-xs font-medium text-slate-700">
                             {cmd.label}
                           </span>
                           <button
                             type="button"
                             onClick={() => copyCommand(key, cmd.command)}
-                            className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                            className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-200 hover:text-indigo-800"
                           >
                             {copiedKey === key ? (
-                              <Check className="h-3.5 w-3.5 text-emerald-400" />
+                              <Check className="h-3.5 w-3.5 text-emerald-700" />
                             ) : (
                               <Copy className="h-3.5 w-3.5" />
                             )}
                             {copiedKey === key ? "Copied" : "Copy"}
                           </button>
                         </div>
-                        <pre className="overflow-x-auto p-3 font-mono text-xs text-emerald-300">
+                        <pre className="overflow-x-auto p-3 font-mono text-xs text-emerald-700">
                           {cmd.command}
                         </pre>
                       </div>

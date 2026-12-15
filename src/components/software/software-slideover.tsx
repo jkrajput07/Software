@@ -195,38 +195,38 @@ export function SoftwareSlideover({
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-2xl flex-col border-l border-zinc-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0D0D0F]"
+        className="flex h-full w-full max-w-2xl flex-col border-l border-zinc-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-zinc-200 px-6 py-4 dark:border-white/[0.08]">
+        <div className="flex items-start justify-between gap-3 border-b border-zinc-200 px-6 py-4">
           {loading || !item ? (
             <div className="space-y-2 py-1">
-              <div className="h-5 w-44 animate-pulse rounded bg-zinc-200 dark:bg-white/10" />
-              <div className="h-3.5 w-56 animate-pulse rounded bg-zinc-100 dark:bg-white/5" />
+              <div className="h-5 w-44 animate-pulse rounded bg-zinc-200" />
+              <div className="h-3.5 w-56 animate-pulse rounded bg-zinc-100" />
             </div>
           ) : (
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                <h2 className="truncate text-lg font-semibold tracking-tight text-zinc-900">
                   {item.name}
                 </h2>
                 {item.version && (
-                  <span className="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200">
+                  <span className="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700">
                     v{item.version.replace(/^v/i, "")}
                   </span>
                 )}
                 <HostingBadge hosting={item.hosting} />
                 <ServerHealthBadge health={item.serverHealthStatus} />
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
                 {domainHref && (
                   <>
                     <a
                       href={domainHref}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="inline-flex items-center gap-1 font-mono text-indigo-600 hover:underline"
                     >
                       {item.domain}
                       <ExternalLink className="h-3 w-3" />
@@ -251,7 +251,7 @@ export function SoftwareSlideover({
                 <button
                   type="button"
                   onClick={() => onEdit(item)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-100 dark:hover:bg-white/[0.1]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                   Edit
@@ -269,7 +269,7 @@ export function SoftwareSlideover({
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="inline-flex h-8 items-center rounded-lg border border-zinc-200 px-2 text-xs text-zinc-600 dark:border-white/10 dark:text-zinc-300"
+                      className="inline-flex h-8 items-center rounded-lg border border-zinc-200 px-2 text-xs text-zinc-600"
                     >
                       Cancel
                     </button>
@@ -279,7 +279,7 @@ export function SoftwareSlideover({
                     type="button"
                     onClick={() => setConfirmDelete(true)}
                     aria-label="Delete software"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-600 dark:border-white/10 dark:text-zinc-400 dark:hover:text-red-400"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -290,7 +290,7 @@ export function SoftwareSlideover({
               type="button"
               onClick={onClose}
               aria-label="Close slide-over"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
             >
               <X className="h-4 w-4" />
             </button>
@@ -299,7 +299,7 @@ export function SoftwareSlideover({
 
         {/* Tabs */}
         {item && !loading && (
-          <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-200 px-6 pt-2 dark:border-white/[0.08]">
+          <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-200 px-6 pt-2">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -311,14 +311,14 @@ export function SoftwareSlideover({
                   className={cn(
                     "relative inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium transition",
                     active
-                      ? "text-zinc-950 dark:text-white"
-                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200",
+                      ? "text-zinc-950"
+                      : "text-zinc-500 hover:text-zinc-800",
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   <span>{t.label}</span>
                   {t.badge !== undefined && t.badge > 0 && (
-                    <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                    <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">
                       {t.badge}
                     </span>
                   )}
@@ -338,7 +338,7 @@ export function SoftwareSlideover({
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className="h-16 animate-pulse rounded-xl bg-zinc-100 dark:bg-white/[0.04]"
+                  className="h-16 animate-pulse rounded-xl bg-zinc-100"
                 />
               ))}
             </div>
@@ -347,8 +347,8 @@ export function SoftwareSlideover({
               {/* TAB 1: OVERVIEW & SERVER DETAILS */}
               {tab === "overview" && (
                 <div className="space-y-5">
-                  <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
-                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <div className="rounded-xl border border-zinc-200 bg-white p-4">
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                       Tech Stack
                     </p>
                     {stackTags.length > 0 ? (
@@ -356,7 +356,7 @@ export function SoftwareSlideover({
                         {stackTags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-xs text-zinc-800 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-200"
+                            className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-xs text-zinc-800"
                           >
                             {tag}
                           </span>
@@ -367,8 +367,8 @@ export function SoftwareSlideover({
                     )}
                   </div>
 
-                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                       <Server className="h-4 w-4 text-indigo-500" />
                       Server Details (IP, OS, Specs &amp; SSH Access)
                     </div>
@@ -431,9 +431,9 @@ export function SoftwareSlideover({
               {/* TAB 2: BUILD COMMAND & SERVER HEALTH / STORAGE */}
               {tab === "build" && (
                 <div className="space-y-5">
-                  <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                         <Terminal className="h-4 w-4 text-indigo-500" />
                         Build Command for Company Server
                       </div>
@@ -444,8 +444,8 @@ export function SoftwareSlideover({
                           className={cn(
                             "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition",
                             copiedCmd
-                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                              : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-200 dark:hover:bg-white/10",
+                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700"
+                              : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100",
                           )}
                         >
                           {copiedCmd ? (
@@ -464,19 +464,19 @@ export function SoftwareSlideover({
                     </div>
 
                     {item.buildCommand ? (
-                      <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl border border-zinc-800 bg-[#09090B] p-3.5 font-mono text-xs leading-relaxed text-emerald-300">
+                      <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-emerald-700">
                         {item.buildCommand}
                       </pre>
                     ) : (
-                      <p className="rounded-xl border border-dashed border-zinc-200 py-6 text-center text-xs text-zinc-400 dark:border-white/10">
+                      <p className="rounded-xl border border-dashed border-zinc-200 py-6 text-center text-xs text-zinc-400">
                         No company server build command configured yet. Click Edit to add one.
                       </p>
                     )}
                   </section>
 
-                  <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                         <Activity className="h-4 w-4 text-emerald-500" />
                         Server Health &amp; Storage Telemetry
                       </div>
@@ -495,12 +495,12 @@ export function SoftwareSlideover({
                       />
                     </div>
 
-                    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/[0.07] dark:bg-[#09090B]">
-                      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
                         <HardDrive className="h-3.5 w-3.5" />
                         CPU / RAM / Storage Health Notes
                       </div>
-                      <p className="whitespace-pre-wrap text-xs text-zinc-800 dark:text-zinc-200">
+                      <p className="whitespace-pre-wrap text-xs text-zinc-800">
                         {item.serverHealthNotes || "No health or storage notes logged."}
                       </p>
                     </div>
@@ -512,8 +512,8 @@ export function SoftwareSlideover({
               {tab === "connections" && (
                 <div className="space-y-5">
                   {/* Database */}
-                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                       <Database className="h-4 w-4 text-emerald-500" />
                       Database Configuration
                     </div>
@@ -548,8 +548,8 @@ export function SoftwareSlideover({
                   </section>
 
                   {/* APIs */}
-                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                       <Webhook className="h-4 w-4 text-indigo-500" />
                       APIs &amp; Integrations
                     </div>
@@ -579,13 +579,13 @@ export function SoftwareSlideover({
                   </section>
 
                   {/* Graph API / SMTP */}
-                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                         <Mail className="h-4 w-4 text-amber-500" />
                         Graph API / SMTP Config
                       </div>
-                      <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[10px] uppercase text-zinc-600 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-300">
+                      <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[10px] uppercase text-zinc-600">
                         Mode: {item.mailConfig.mode.replace("_", " ")}
                       </span>
                     </div>
@@ -630,9 +630,9 @@ export function SoftwareSlideover({
                   </section>
 
                   {/* GitHub */}
-                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                         <GitBranch className="h-4 w-4 text-emerald-500" />
                         GitHub Repository
                       </div>
@@ -664,16 +664,16 @@ export function SoftwareSlideover({
               {tab === "custom" && (
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    <h3 className="text-xs font-semibold text-zinc-900">
                       Dynamic Custom Fields ({item.customFields.length})
                     </h3>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <p className="text-[11px] text-zinc-500">
                       Attach unlimited Key : Value or AES-256 encrypted Secret fields to this software asset.
                     </p>
                   </div>
 
                   {item.customFields.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-zinc-300 py-8 text-center text-xs text-zinc-500 dark:border-white/15 dark:text-zinc-400">
+                    <div className="rounded-xl border border-dashed border-zinc-300 py-8 text-center text-xs text-zinc-500">
                       No custom fields attached yet.
                     </div>
                   ) : (
@@ -691,7 +691,7 @@ export function SoftwareSlideover({
                             disabled={deletingFieldId === cf.id}
                             onClick={() => void handleDeleteCustomField(cf.id)}
                             aria-label={`Delete ${cf.fieldName}`}
-                            className="absolute -right-2 -top-2 hidden h-6 w-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-400 shadow-xs transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-600 group-hover:inline-flex dark:border-white/15 dark:bg-[#141417]"
+                            className="absolute -right-2 -top-2 hidden h-6 w-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-400 shadow-xs transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-600 group-hover:inline-flex"
                           >
                             <X className="h-3 w-3" />
                           </button>
@@ -703,13 +703,13 @@ export function SoftwareSlideover({
                   <form
                     onSubmit={handleAddCustomField}
                     autoComplete="off"
-                    className="space-y-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 dark:border-white/[0.08] dark:bg-[#111113]"
+                    className="space-y-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-4"
                   >
-                    <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    <p className="text-xs font-semibold text-zinc-900">
                       Quick Add Custom Field
                     </p>
                     {fieldError && (
-                      <p className="text-xs text-red-600 dark:text-red-400">
+                      <p className="text-xs text-red-600">
                         {fieldError}
                       </p>
                     )}
@@ -720,19 +720,19 @@ export function SoftwareSlideover({
                         value={newKey}
                         onChange={(e) => setNewKey(e.target.value)}
                         placeholder="Field Key (e.g. Docker Registry PAT)"
-                        className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-indigo-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                        className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-indigo-500"
                       />
                       <input
                         type={newSecret ? "password" : "text"}
                         value={newValue}
                         onChange={(e) => setNewValue(e.target.value)}
                         placeholder="Field Value"
-                        className="rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-indigo-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
+                        className="rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-indigo-500"
                       />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-zinc-700">
                           <input
                             type="checkbox"
                             checked={newSecret}
@@ -752,7 +752,7 @@ export function SoftwareSlideover({
                             onChange={(e) =>
                               setNewType(e.target.value as WebsiteCustomFieldType)
                             }
-                            className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] text-zinc-700 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-300"
+                            className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] text-zinc-700"
                           >
                             <option value="text">Text</option>
                             <option value="url">URL</option>
@@ -764,7 +764,7 @@ export function SoftwareSlideover({
                       <button
                         type="submit"
                         disabled={addingField || !newKey.trim()}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         {addingField ? "Saving..." : "Add Field"}

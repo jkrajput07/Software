@@ -25,17 +25,17 @@ export function HostingBadge({ hosting }: { hosting: SoftwareHosting }) {
     live: {
       label: "Live",
       icon: Globe,
-      cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+      cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
     },
     company_server: {
       label: "Company Server",
       icon: Cpu,
-      cls: "border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
+      cls: "border-indigo-500/30 bg-indigo-500/10 text-indigo-700",
     },
     localhost: {
       label: "Localhost",
       icon: Laptop,
-      cls: "border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+      cls: "border-sky-500/25 bg-sky-500/10 text-sky-700",
     },
   };
 
@@ -67,22 +67,22 @@ export function ServerHealthBadge({
     healthy: {
       label: "Healthy",
       icon: CheckCircle2,
-      cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+      cls: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
     },
     warning: {
       label: "Warning",
       icon: AlertTriangle,
-      cls: "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300",
+      cls: "border-amber-500/35 bg-amber-500/12 text-amber-700",
     },
     critical: {
       label: "Critical",
       icon: AlertOctagon,
-      cls: "border-red-500/35 bg-red-500/12 text-red-700 dark:text-red-300",
+      cls: "border-red-500/35 bg-red-500/12 text-red-700",
     },
     offline: {
       label: "Offline",
       icon: PowerOff,
-      cls: "border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-400",
+      cls: "border-zinc-300 bg-zinc-100 text-zinc-600",
     },
   };
 

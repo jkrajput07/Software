@@ -55,12 +55,12 @@ export function SecretFieldRow({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3 py-2.5 dark:border-white/[0.07] dark:bg-[#09090B]">
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+        <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-zinc-500">
           <span className="truncate">{label}</span>
           {secret && (
-            <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">
+            <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-indigo-600">
               <Lock className="h-2.5 w-2.5" />
               AES-256
             </span>
@@ -75,7 +75,7 @@ export function SecretFieldRow({
                 onClick={() => setRevealed((v) => !v)}
                 aria-label={revealed ? `Hide ${label}` : `Reveal ${label}`}
                 title={revealed ? "Hide secret" : "Reveal secret"}
-                className="inline-flex h-6 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 text-[11px] font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                className="inline-flex h-6 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 text-[11px] font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900"
               >
                 {revealed ? (
                   <>
@@ -98,8 +98,8 @@ export function SecretFieldRow({
               className={cn(
                 "inline-flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition",
                 copied
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                  : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
+                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700"
+                  : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
               )}
             >
               {copied ? (
@@ -119,13 +119,13 @@ export function SecretFieldRow({
       </div>
 
       {!hasValue ? (
-        <span className="text-xs text-zinc-400 dark:text-zinc-600">
+        <span className="text-xs text-zinc-400">
           {emptyPlaceholder}
         </span>
       ) : multiline ? (
         <pre
           className={cn(
-            "max-h-40 overflow-auto whitespace-pre-wrap break-all text-xs text-zinc-900 dark:text-zinc-100",
+            "max-h-40 overflow-auto whitespace-pre-wrap break-all text-xs text-zinc-900",
             mono && "font-mono",
             !showPlain && "select-none tracking-widest text-zinc-400",
           )}
@@ -135,7 +135,7 @@ export function SecretFieldRow({
       ) : (
         <div
           className={cn(
-            "break-all text-xs text-zinc-900 dark:text-zinc-100",
+            "break-all text-xs text-zinc-900",
             mono && "font-mono",
             !showPlain && "select-none tracking-[0.25em] text-zinc-400",
           )}

@@ -14,11 +14,11 @@ import {
 } from "@/lib/incident-types";
 
 const SEVERITY_BADGE: Record<IncidentSeverity, string> = {
-  info: "bg-sky-500/15 text-sky-400 border-sky-500/30",
-  low: "bg-slate-500/15 text-slate-300 border-slate-500/30",
-  medium: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-  high: "bg-orange-500/15 text-orange-400 border-orange-500/30",
-  critical: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+  info: "bg-sky-500/15 text-sky-700 border-sky-500/30",
+  low: "bg-slate-500/15 text-slate-700 border-slate-500/30",
+  medium: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+  high: "bg-orange-500/15 text-orange-700 border-orange-500/30",
+  critical: "bg-rose-500/15 text-rose-700 border-rose-500/30",
 };
 
 const CATEGORY_LABEL: Record<IncidentCategory, string> = {
