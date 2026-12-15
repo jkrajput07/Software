@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, desc, eq, like, or } from "drizzle-orm";
+import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { runbooks, type RunbookRow } from "@/db/schema";
 import { recordAuditEvent } from "./audit";
@@ -60,11 +60,11 @@ export async function listRunbooks(
     const pattern = `%${options.search.trim()}%`;
     conditions.push(
       or(
-        like(runbooks.title, pattern),
-        like(runbooks.summary, pattern),
-        like(runbooks.stepsMarkdown, pattern),
-        like(runbooks.commandsJson, pattern),
-        like(runbooks.tags, pattern),
+        ilike(runbooks.title, pattern),
+        ilike(runbooks.summary, pattern),
+        ilike(runbooks.stepsMarkdown, pattern),
+        ilike(runbooks.commandsJson, pattern),
+        ilike(runbooks.tags, pattern),
       ),
     );
   }

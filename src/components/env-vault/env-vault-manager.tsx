@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useListRequest } from "@/components/use-list-request";
+import React, { useState } from "react";
 import { FileCode2, History, Lock, Plus, Search, Trash2 } from "lucide-react";
 import type {
   EnvConfigDetailDTO,
@@ -20,7 +21,6 @@ import { ConfigCodeViewer } from "./config-code-viewer";
 export function EnvVaultManager() {
   const [configs, setConfigs] = useState<EnvConfigSummaryDTO[]>([]);
   const [selected, setSelected] = useState<EnvConfigDetailDTO | null>(null);
-  const [loading, setLoading] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [search, setSearch] = useState("");
   const [formatFilter, setFormatFilter] = useState<EnvConfigFormat | "all">("all");
@@ -36,26 +36,14 @@ export function EnvVaultManager() {
   const [content, setContent] = useState("");
   const [notes, setNotes] = useState("");
 
-  const fetchConfigs = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set("q", search.trim());
-      if (formatFilter !== "all") params.set("format", formatFilter);
-      const res = await fetch(`/api/env-configs?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setConfigs(data.configs ?? []);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [search, formatFilter]);
-
-  useEffect(() => {
-    const t = setTimeout(fetchConfigs, 150);
-    return () => clearTimeout(t);
-  }, [fetchConfigs]);
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("q", search.trim());
+  if (formatFilter !== "all") params.set("format", formatFilter);
+  const { loading, failed, refresh: fetchConfigs } = useListRequest<{
+    configs: typeof configs;
+  }>(`/api/env-configs?${params.toString()}`, data => {
+    setConfigs(data.configs ?? []);
+  });
 
   async function selectConfig(id: string) {
     setLoadingDetail(true);
@@ -265,7 +253,11 @@ export function EnvVaultManager() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-5">
-          {loading ? (
+          {failed ? (
+            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchConfigs()}>
+              Could not load records. Retry
+            </button>
+          ) : loading ? (
             <p className="text-xs text-[var(--text-muted)]">Loading snapshots...</p>
           ) : configs.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-xs text-[var(--text-muted)]">

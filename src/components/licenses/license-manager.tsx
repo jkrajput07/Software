@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useListRequest } from "@/components/use-list-request";
+import React, { useState } from "react";
 import {
   AlertTriangle,
   CreditCard,
@@ -23,7 +24,6 @@ export function LicenseManager() {
     expired: 0,
     annualSpendCents: 0,
   });
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -40,26 +40,14 @@ export function LicenseManager() {
   const [vendorSupport, setVendorSupport] = useState("");
   const [notes, setNotes] = useState("");
 
-  const fetchList = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set("q", search.trim());
-      const res = await fetch(`/api/licenses?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setItems(data.licenses ?? []);
-        if (data.summary) setSummary(data.summary);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [search]);
-
-  useEffect(() => {
-    const t = setTimeout(fetchList, 150);
-    return () => clearTimeout(t);
-  }, [fetchList]);
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("q", search.trim());
+  const { loading, failed, refresh: fetchList } = useListRequest<{
+    licenses: typeof items; summary: typeof summary;
+  }>(`/api/licenses?${params.toString()}`, data => {
+    setItems(data.licenses ?? []);
+    if (data.summary) setSummary(data.summary);
+  });
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -294,7 +282,11 @@ export function LicenseManager() {
         />
       </div>
 
-      {loading ? (
+      {failed ? (
+            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchList()}>
+              Could not load records. Retry
+            </button>
+          ) : loading ? (
         <p className="text-xs text-[var(--text-muted)]">Loading licenses...</p>
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-10 text-center text-xs text-[var(--text-muted)]">

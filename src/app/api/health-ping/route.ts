@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   }
 
   const db = getDb();
-  const tasks: Array<Promise<HealthPingResult>> = [];
+  const tasks: Array<() => Promise<HealthPingResult>> = [];
   const checkedAt = Date.now();
 
   if (scope === "all" || scope === "websites") {
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
       if (ids && !ids.includes(site.id)) continue;
       if (!site.url?.trim()) continue;
       tasks.push(
-        pingHttp(site.url).then((res) => ({
+        () => pingHttp(site.url).then((res) => ({
           id: site.id,
           kind: "website",
           name: site.name,
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
       if (ids && !ids.includes(sw.id)) continue;
       if (sw.domain?.trim()) {
         tasks.push(
-          pingHttp(sw.domain).then((res) => ({
+          () => pingHttp(sw.domain!).then((res) => ({
             id: sw.id,
             kind: "software",
             name: sw.name,
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
       } else if (sw.serverIp?.trim()) {
         const { host, port } = parseHostPort(sw.serverIp);
         tasks.push(
-          pingTcp(host, port).then((res) => ({
+          () => pingTcp(host, port).then((res) => ({
             id: sw.id,
             kind: "software",
             name: sw.name,
@@ -102,7 +102,14 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const results = await Promise.all(tasks);
+  const results: HealthPingResult[] = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(8, tasks.length) }, async () => {
+    while (next < tasks.length && !req.signal.aborted) {
+      const index = next++;
+      results[index] = await tasks[index]();
+    }
+  }));
   const online = results.filter((r) => r.online).length;
 
   return NextResponse.json({

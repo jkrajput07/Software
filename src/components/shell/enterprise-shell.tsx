@@ -4,8 +4,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
-import { CommandPalette } from "./command-palette";
+import dynamic from "next/dynamic";
 import { SessionLockGuard } from "./session-lock-guard";
+
+const CommandPalette = dynamic(() => import("./command-palette").then(m => m.CommandPalette));
 
 interface EnterpriseShellProps {
   workspaceName: string;
@@ -24,10 +26,6 @@ export function EnterpriseShell({
   const [collapsed, setCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [autoLockMinutes, setAutoLockMinutes] = useState(initialAutoLockMinutes);
-  const [remainingSeconds, setRemainingSeconds] = useState(
-    initialAutoLockMinutes * 60,
-  );
-
   useEffect(() => {
     setAutoLockMinutes(initialAutoLockMinutes);
   }, [initialAutoLockMinutes]);
@@ -35,7 +33,7 @@ export function EnterpriseShell({
   useEffect(() => {
     try {
       const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-      if (saved === "true") setCollapsed(true);
+      if (saved === "true" || window.innerWidth < 850) setCollapsed(true);
     } catch {
       // ignore
     }
@@ -103,7 +101,7 @@ export function EnterpriseShell({
   }, [toggleSidebar, handleLockNow]);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#FAFAFA] dark:bg-[#09090B]">
+    <div className="flex h-dvh overflow-hidden bg-[var(--bg-canvas)]">
       <Sidebar
         workspaceName={workspaceName}
         collapsed={collapsed}
@@ -112,28 +110,38 @@ export function EnterpriseShell({
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <Topbar
-          remainingSeconds={remainingSeconds}
+        <SessionHeader
+          minutes={autoLockMinutes}
           onOpenSearch={() => setPaletteOpen(true)}
           onLockNow={handleLockNow}
         />
 
-        <main className="flex-1 overflow-y-auto px-6 py-6">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
 
-      <CommandPalette
+      {paletteOpen && <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         onToggleSidebar={toggleSidebar}
         onLockNow={handleLockNow}
-      />
-
-      <SessionLockGuard
-        autoLockMinutes={autoLockMinutes}
-        onRemainingSecondsChange={setRemainingSeconds}
-      />
+      />}
     </div>
+  );
+}
+
+// Keep the one-second countdown local so it does not render the whole navigation.
+function SessionHeader({ minutes, onOpenSearch, onLockNow }: {
+  minutes: number;
+  onOpenSearch: () => void;
+  onLockNow: () => void;
+}) {
+  const [seconds, setSeconds] = useState(minutes * 60);
+  return (
+    <>
+      <Topbar remainingSeconds={seconds} onOpenSearch={onOpenSearch} onLockNow={onLockNow} />
+      <SessionLockGuard autoLockMinutes={minutes} onRemainingSecondsChange={setSeconds} />
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { and, asc, desc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { atomic, getDb } from "@/db";
 import { customFields, websites, type WebsiteRow } from "@/db/schema";
 import { recordAuditEvent } from "./audit";
 import {
@@ -64,8 +64,35 @@ function safeJsonDecrypt<T>(
   }
 }
 
+// List views need presence indicators only. Keep encrypted payloads in the database.
+const listColumns = {
+  status: websites.status,
+  id: websites.id,
+  name: websites.name,
+  url: websites.url,
+  techStack: websites.techStack,
+  primaryEmail: websites.primaryEmail,
+  hostingProvider: websites.hostingProvider,
+  registrar: websites.registrar,
+  cloudflareTunnelId: websites.cloudflareTunnelId,
+  githubVisibility: websites.githubVisibility,
+  githubRepo: websites.githubRepo,
+  githubBranch: websites.githubBranch,
+  domainExpiresAt: websites.domainExpiresAt,
+  sslExpiresAt: websites.sslExpiresAt,
+  adminCredsEnc: sql<string | null>`case when nullif(${websites.adminCredsEnc}, '') is not null then '1' end`,
+  dbConfigEnc: sql<string | null>`case when nullif(${websites.dbConfigEnc}, '') is not null then '1' end`,
+  cpanelConfigEnc: sql<string | null>`case when nullif(${websites.cpanelConfigEnc}, '') is not null then '1' end`,
+  mailConfigEnc: sql<string | null>`case when nullif(${websites.mailConfigEnc}, '') is not null then '1' end`,
+  cloudflareConfigEnc: sql<string | null>`case when nullif(${websites.cloudflareConfigEnc}, '') is not null then '1' end`,
+  githubSecretsEnc: sql<string | null>`case when nullif(${websites.githubSecretsEnc}, '') is not null then '1' end`,
+  notesEnc: sql<string | null>`case when nullif(${websites.notesEnc}, '') is not null then '1' end`,
+  updatedAt: websites.updatedAt,
+  createdAt: websites.createdAt,
+};
+
 function toListItemDTO(
-  row: WebsiteRow,
+  row: Pick<WebsiteRow, keyof typeof listColumns>,
   customFieldCount: number,
   nowMs = Date.now(),
 ): WebsiteListItemDTO {
@@ -123,16 +150,17 @@ export async function listWebsites(filters?: {
   const now = filters?.nowMs ?? Date.now();
 
   const [allRows, cfRows] = await Promise.all([
-    db.select().from(websites).orderBy(desc(websites.updatedAt)),
+    db.select(listColumns).from(websites).orderBy(desc(websites.updatedAt)),
     db
-      .select({ entityId: customFields.entityId })
+      .select({ entityId: customFields.entityId, total: count() })
       .from(customFields)
-      .where(eq(customFields.entityType, "website")),
+      .where(eq(customFields.entityType, "website"))
+      .groupBy(customFields.entityId),
   ]);
 
   const cfCountMap = new Map<string, number>();
   for (const cf of cfRows) {
-    cfCountMap.set(cf.entityId, (cfCountMap.get(cf.entityId) ?? 0) + 1);
+    cfCountMap.set(cf.entityId, cf.total);
   }
 
   const allMapped = allRows.map((row) =>
@@ -417,15 +445,15 @@ function buildEncryptedColumns(
   };
 }
 
-async function syncWebsiteCustomFields(
+function fieldStatements(
   websiteId: string,
   fields: WebsiteCustomFieldInput[],
   dek: Buffer,
   now: number,
-): Promise<void> {
+) {
   const db = getDb();
 
-  await db
+  const remove = db
     .delete(customFields)
     .where(
       and(
@@ -434,8 +462,7 @@ async function syncWebsiteCustomFields(
       ),
     );
 
-  for (let i = 0; i < fields.length; i++) {
-    const field = fields[i];
+  const rows = fields.map((field, i) => {
     const cfId = field.id && field.id.trim() ? field.id.trim() : crypto.randomUUID();
     const shouldEncrypt = field.isEncrypted || field.fieldType === "secret";
     const { valuePlain, valueEnc } = encryptCustomFieldValue(
@@ -445,20 +472,21 @@ async function syncWebsiteCustomFields(
       cfId,
     );
 
-    await db.insert(customFields).values({
+    return {
       id: cfId,
-      entityType: "website",
+      entityType: "website" as const,
       entityId: websiteId,
       fieldName: field.fieldName.trim(),
-      fieldType: shouldEncrypt ? "secret" : field.fieldType,
+      fieldType: shouldEncrypt ? "secret" as const : field.fieldType,
       isEncrypted: shouldEncrypt,
       valuePlain,
       valueEnc,
       sortOrder: i,
       createdAt: now,
       updatedAt: now,
-    });
-  }
+    };
+  });
+  return rows.length ? [remove, db.insert(customFields).values(rows)] : [remove];
 }
 
 export async function createWebsite(
@@ -470,7 +498,7 @@ export async function createWebsite(
   const now = Date.now();
   const enc = buildEncryptedColumns(id, input, dek);
 
-  await db.insert(websites).values({
+  const insert = db.insert(websites).values({
     id,
     name: input.name.trim(),
     url: input.url.trim(),
@@ -500,9 +528,7 @@ export async function createWebsite(
     updatedAt: now,
   });
 
-  if (input.customFields.length > 0) {
-    await syncWebsiteCustomFields(id, input.customFields, dek, now);
-  }
+  await atomic([insert, ...fieldStatements(id, input.customFields, dek, now)]);
 
   await recordAuditEvent("WEBSITE_CREATED", {
     websiteId: id,
@@ -535,7 +561,7 @@ export async function updateWebsite(
   const now = Date.now();
   const enc = buildEncryptedColumns(id, input, dek);
 
-  await db
+  const update = db
     .update(websites)
     .set({
       name: input.name.trim(),
@@ -564,7 +590,7 @@ export async function updateWebsite(
     })
     .where(eq(websites.id, id));
 
-  await syncWebsiteCustomFields(id, input.customFields, dek, now);
+  await atomic([update.returning({ id: websites.id }), ...fieldStatements(id, input.customFields, dek, now)]);
 
   await recordAuditEvent("WEBSITE_UPDATED", {
     websiteId: id,
@@ -586,15 +612,17 @@ export async function deleteWebsite(id: string): Promise<boolean> {
 
   if (!existing[0]) return false;
 
-  await db
+  await atomic([
+    db
     .delete(customFields)
     .where(
       and(
         eq(customFields.entityType, "website"),
         eq(customFields.entityId, id),
       ),
-    );
-  await db.delete(websites).where(eq(websites.id, id));
+    ),
+    db.delete(websites).where(eq(websites.id, id)),
+  ]);
 
   await recordAuditEvent("WEBSITE_DELETED", {
     websiteId: id,

@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     const created = await createWebsite(parsed.data, session.context.dek);
     return NextResponse.json({ website: created }, { status: 201 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to create website";
+    const message = "Failed to create website";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

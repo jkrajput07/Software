@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, desc, eq, like, or } from "drizzle-orm";
+import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { incidentLogs, type IncidentLogRow } from "@/db/schema";
 import { recordAuditEvent } from "./audit";
@@ -65,9 +65,9 @@ export async function listIncidents(
     const pattern = `%${options.search.trim()}%`;
     conditions.push(
       or(
-        like(incidentLogs.title, pattern),
-        like(incidentLogs.entityName, pattern),
-        like(incidentLogs.notes, pattern),
+        ilike(incidentLogs.title, pattern),
+        ilike(incidentLogs.entityName, pattern),
+        ilike(incidentLogs.notes, pattern),
       ),
     );
   }

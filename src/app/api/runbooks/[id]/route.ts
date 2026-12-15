@@ -59,7 +59,7 @@ export async function PATCH(
     return NextResponse.json({ runbook: updated });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to update runbook";
+      "Failed to update runbook";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

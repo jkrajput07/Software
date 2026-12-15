@@ -1,7 +1,7 @@
 import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
 
-const TOTP_ISSUER = "OpsVault Control Center";
+const TOTP_ISSUER = "Eagle Eye";
 const TOTP_PERIOD = 30;
 const TOTP_DIGITS = 6;
 const TOTP_ALGORITHM = "SHA1";

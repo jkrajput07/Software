@@ -1,9 +1,10 @@
+import { rawRowForTest } from "./raw";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createDatabase, getDatabaseHandle, resetDatabaseHandle } from "@/db";
+import { createDatabase, getDatabaseHandle, resetDatabaseHandle } from "./database";
 import { generateDek, isEncryptedEnvelope } from "@/lib/crypto";
 import { evaluateExpiry, summarizeWebsiteExpiries } from "@/lib/expiry";
 import {
@@ -175,13 +176,9 @@ describe("Phase 2: Websites Manager — CRUD, Encryption, Expiry Alerts & Custom
 
     // Inspect raw SQLite storage: NO plaintext secrets may appear on disk
     const { sqlite } = getDatabaseHandle();
-    const rawRow = sqlite
-      .prepare(
-        `SELECT admin_creds_enc, db_config_enc, cpanel_config_enc, mail_config_enc,
+    const rawRow = await rawRowForTest(sqlite, `SELECT admin_creds_enc, db_config_enc, cpanel_config_enc, mail_config_enc,
                 cloudflare_config_enc, github_secrets_enc, notes_enc
-         FROM websites WHERE id = ?`,
-      )
-      .get(created.id) as Record<string, string>;
+         FROM websites WHERE id = ?`, created.id) as Record<string, string>;
 
     for (const col of Object.values(rawRow)) {
       expect(isEncryptedEnvelope(col)).toBe(true);
@@ -199,17 +196,13 @@ describe("Phase 2: Websites Manager — CRUD, Encryption, Expiry Alerts & Custom
       expect(combinedRaw).not.toContain(secret);
     }
 
-    const rawCustomSecret = sqlite
-      .prepare(
-        `SELECT value_plain, value_enc, is_encrypted FROM custom_fields
-         WHERE entity_id = ? AND field_name = ?`,
-      )
-      .get(created.id, "Stripe Webhook Secret") as {
+    const rawCustomSecret = await rawRowForTest(sqlite, `SELECT value_plain, value_enc, is_encrypted FROM custom_fields
+         WHERE entity_id = ? AND field_name = ?`, created.id, "Stripe Webhook Secret") as {
       value_plain: string | null;
       value_enc: string;
       is_encrypted: number;
     };
-    expect(rawCustomSecret.is_encrypted).toBe(1);
+    expect(Number(rawCustomSecret.is_encrypted)).toBe(1);
     expect(rawCustomSecret.value_plain).toBeNull();
     expect(isEncryptedEnvelope(rawCustomSecret.value_enc)).toBe(true);
     expect(rawCustomSecret.value_enc).not.toContain(customSecretVal);
@@ -333,9 +326,7 @@ describe("Phase 2: Websites Manager — CRUD, Encryption, Expiry Alerts & Custom
     const deleted = await deleteWebsite(created.id);
     expect(deleted).toBe(true);
     expect(await getWebsiteById(created.id, dek)).toBeNull();
-    const orphanCfs = sqlite
-      .prepare("SELECT count(*) as c FROM custom_fields WHERE entity_id = ?")
-      .get(created.id) as { c: number };
+    const orphanCfs = await rawRowForTest(sqlite, "SELECT count(*) as c FROM custom_fields WHERE entity_id = ?", created.id) as { c: number };
     expect(orphanCfs.c).toBe(0);
   });
 

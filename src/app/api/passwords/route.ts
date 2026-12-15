@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ password: created }, { status: 201 });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to save password";
+      "Failed to save password";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

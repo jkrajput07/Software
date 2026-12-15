@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ runbook: created }, { status: 201 });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to save runbook";
+      "Failed to save runbook";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

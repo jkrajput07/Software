@@ -1,40 +1,45 @@
 import {
-  sqliteTable,
+  pgTable,
   text,
-  integer,
+  bigint, customType,
   index,
   uniqueIndex,
-} from "drizzle-orm/sqlite-core";
+} from "drizzle-orm/pg-core";
 
-export const vaultConfig = sqliteTable("vault_config", {
-  id: integer("id").primaryKey(),
-  workspaceName: text("workspace_name").notNull().default("OpsVault Control Center"),
+const flag = customType<{ data: boolean; driverData: boolean }>({
+  dataType: () => "boolean",
+  fromDriver: value => Boolean(value),
+});
+
+export const vaultConfig = pgTable("vault_config", {
+  id: bigint("id", { mode: "number" }).primaryKey(),
+  workspaceName: text("workspace_name").notNull().default("Eagle Eye"),
   passwordHash: text("password_hash").notNull(),
   kdfSalt: text("kdf_salt").notNull(),
   kdfParams: text("kdf_params").notNull(),
   wrappedDek: text("wrapped_dek").notNull(),
   totpSecretEnc: text("totp_secret_enc").notNull(),
-  totpEnabled: integer("totp_enabled", { mode: "boolean" }).notNull().default(false),
-  totpVerifiedAt: integer("totp_verified_at"),
-  lastTotpStep: integer("last_totp_step"),
-  autoLockMinutes: integer("auto_lock_minutes").notNull().default(15),
-  setupCompleted: integer("setup_completed", { mode: "boolean" }).notNull().default(false),
-  createdAt: integer("created_at").notNull(),
-  updatedAt: integer("updated_at").notNull(),
+  totpEnabled: flag("totp_enabled").notNull().default(false),
+  totpVerifiedAt: bigint("totp_verified_at", { mode: "number" }),
+  lastTotpStep: bigint("last_totp_step", { mode: "number" }),
+  autoLockMinutes: bigint("auto_lock_minutes", { mode: "number" }).notNull().default(15),
+  setupCompleted: flag("setup_completed").notNull().default(false),
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
 });
 
-export const recoveryCodes = sqliteTable(
+export const recoveryCodes = pgTable(
   "recovery_codes",
   {
     id: text("id").primaryKey(),
     codeHash: text("code_hash").notNull(),
-    usedAt: integer("used_at"),
-    createdAt: integer("created_at").notNull(),
+    usedAt: bigint("used_at", { mode: "number" }),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
   },
   (table) => [uniqueIndex("recovery_codes_hash_uidx").on(table.codeHash)],
 );
 
-export const sessions = sqliteTable(
+export const sessions = pgTable(
   "sessions",
   {
     id: text("id").primaryKey(),
@@ -44,11 +49,11 @@ export const sessions = sqliteTable(
     })
       .notNull()
       .default("pending_mfa"),
-    lastActivityAt: integer("last_activity_at").notNull(),
-    expiresAt: integer("expires_at").notNull(),
-    lockedAt: integer("locked_at"),
+    lastActivityAt: bigint("last_activity_at", { mode: "number" }).notNull(),
+    expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
+    lockedAt: bigint("locked_at", { mode: "number" }),
     userAgent: text("user_agent"),
-    createdAt: integer("created_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
   },
   (table) => [
     uniqueIndex("sessions_token_hash_uidx").on(table.tokenHash),
@@ -56,14 +61,14 @@ export const sessions = sqliteTable(
   ],
 );
 
-export const auditLogs = sqliteTable(
+export const auditLogs = pgTable(
   "audit_logs",
   {
     id: text("id").primaryKey(),
     eventType: text("event_type").notNull(),
     actor: text("actor").notNull().default("operator"),
     details: text("details"),
-    createdAt: integer("created_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("audit_logs_created_at_idx").on(table.createdAt),
@@ -71,7 +76,7 @@ export const auditLogs = sqliteTable(
   ],
 );
 
-export const websites = sqliteTable(
+export const websites = pgTable(
   "websites",
   {
     id: text("id").primaryKey(),
@@ -92,8 +97,8 @@ export const websites = sqliteTable(
     category: text("category"),
     hostingProvider: text("hosting_provider"),
     registrar: text("registrar"),
-    sslExpiresAt: integer("ssl_expires_at"),
-    domainExpiresAt: integer("domain_expires_at"),
+    sslExpiresAt: bigint("ssl_expires_at", { mode: "number" }),
+    domainExpiresAt: bigint("domain_expires_at", { mode: "number" }),
     adminUrl: text("admin_url"),
     cloudflareTunnelId: text("cloudflare_tunnel_id"),
     githubVisibility: text("github_visibility", {
@@ -112,8 +117,8 @@ export const websites = sqliteTable(
     notesEnc: text("notes_enc"),
     apiKeyEnc: text("api_key_enc"),
     tags: text("tags").notNull().default("[]"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("websites_name_idx").on(table.name),
@@ -124,7 +129,7 @@ export const websites = sqliteTable(
   ],
 );
 
-export const software = sqliteTable(
+export const software = pgTable(
   "software",
   {
     id: text("id").primaryKey(),
@@ -166,13 +171,13 @@ export const software = sqliteTable(
     })
       .notNull()
       .default("active"),
-    seatsTotal: integer("seats_total").notNull().default(1),
-    seatsUsed: integer("seats_used").notNull().default(0),
-    costCents: integer("cost_cents"),
+    seatsTotal: bigint("seats_total", { mode: "number" }).notNull().default(1),
+    seatsUsed: bigint("seats_used", { mode: "number" }).notNull().default(0),
+    costCents: bigint("cost_cents", { mode: "number" }),
     billingCycle: text("billing_cycle", {
       enum: ["monthly", "annual", "one_time", "free"],
     }),
-    renewalDate: integer("renewal_date"),
+    renewalDate: bigint("renewal_date", { mode: "number" }),
     assignedTo: text("assigned_to"),
     licenseKeyEnc: text("license_key_enc"),
     serverDetailsEnc: text("server_details_enc"),
@@ -182,8 +187,8 @@ export const software = sqliteTable(
     githubSecretsEnc: text("github_secrets_enc"),
     notesEnc: text("notes_enc"),
     tags: text("tags").notNull().default("[]"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("software_name_idx").on(table.name),
@@ -194,7 +199,7 @@ export const software = sqliteTable(
   ],
 );
 
-export const dataEntries = sqliteTable(
+export const dataEntries = pgTable(
   "data_entries",
   {
     id: text("id").primaryKey(),
@@ -214,8 +219,8 @@ export const dataEntries = sqliteTable(
       .notNull()
       .default("investors_data"),
     customCategory: text("custom_category"),
-    recordCount: integer("record_count").notNull().default(0),
-    entryDate: integer("entry_date").notNull().default(0),
+    recordCount: bigint("record_count", { mode: "number" }).notNull().default(0),
+    entryDate: bigint("entry_date", { mode: "number" }).notNull().default(0),
     trackingStatus: text("tracking_status", {
       enum: ["completed", "in_progress", "pending_review", "draft"],
     })
@@ -229,12 +234,12 @@ export const dataEntries = sqliteTable(
       .default("active"),
     summary: text("summary"),
     payloadEnc: text("payload_enc"),
-    isConfidential: integer("is_confidential", { mode: "boolean" })
+    isConfidential: flag("is_confidential")
       .notNull()
       .default(true),
     tags: text("tags").notNull().default("[]"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("data_entries_title_idx").on(table.title),
@@ -246,7 +251,7 @@ export const dataEntries = sqliteTable(
   ],
 );
 
-export const passwords = sqliteTable(
+export const passwords = pgTable(
   "passwords",
   {
     id: text("id").primaryKey(),
@@ -267,12 +272,12 @@ export const passwords = sqliteTable(
     softwareId: text("software_id").references(() => software.id, {
       onDelete: "set null",
     }),
-    lastRotatedAt: integer("last_rotated_at"),
-    expiresAt: integer("expires_at"),
-    favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
+    lastRotatedAt: bigint("last_rotated_at", { mode: "number" }),
+    expiresAt: bigint("expires_at", { mode: "number" }),
+    favorite: flag("favorite").notNull().default(false),
     tags: text("tags").notNull().default("[]"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("passwords_title_idx").on(table.title),
@@ -282,7 +287,7 @@ export const passwords = sqliteTable(
   ],
 );
 
-export const customFields = sqliteTable(
+export const customFields = pgTable(
   "custom_fields",
   {
     id: text("id").primaryKey(),
@@ -296,14 +301,14 @@ export const customFields = sqliteTable(
     })
       .notNull()
       .default("text"),
-    isEncrypted: integer("is_encrypted", { mode: "boolean" })
+    isEncrypted: flag("is_encrypted")
       .notNull()
       .default(false),
     valuePlain: text("value_plain"),
     valueEnc: text("value_enc"),
-    sortOrder: integer("sort_order").notNull().default(0),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    sortOrder: bigint("sort_order", { mode: "number" }).notNull().default(0),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("custom_fields_entity_idx").on(table.entityType, table.entityId),
@@ -314,7 +319,7 @@ export const customFields = sqliteTable(
 // Addon Phase A — IT Ops Tables (0003_it_ops_addons)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const envConfigs = sqliteTable(
+export const envConfigs = pgTable(
   "env_configs",
   {
     id: text("id").primaryKey(),
@@ -336,12 +341,12 @@ export const envConfigs = sqliteTable(
     })
       .notNull()
       .default("production"),
-    version: integer("version").notNull().default(1),
-    isLatest: integer("is_latest", { mode: "boolean" }).notNull().default(true),
+    version: bigint("version", { mode: "number" }).notNull().default(1),
+    isLatest: flag("is_latest").notNull().default(true),
     contentEnc: text("content_enc").notNull(),
     notes: text("notes"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("env_configs_entity_idx").on(table.entityType, table.entityId),
@@ -350,7 +355,7 @@ export const envConfigs = sqliteTable(
   ],
 );
 
-export const incidentLogs = sqliteTable(
+export const incidentLogs = pgTable(
   "incident_logs",
   {
     id: text("id").primaryKey(),
@@ -385,11 +390,11 @@ export const incidentLogs = sqliteTable(
     })
       .notNull()
       .default("resolved"),
-    occurredAt: integer("occurred_at").notNull(),
-    resolvedAt: integer("resolved_at"),
+    occurredAt: bigint("occurred_at", { mode: "number" }).notNull(),
+    resolvedAt: bigint("resolved_at", { mode: "number" }),
     notes: text("notes"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("incident_logs_entity_idx").on(table.entityType, table.entityId),
@@ -399,7 +404,7 @@ export const incidentLogs = sqliteTable(
   ],
 );
 
-export const runbooks = sqliteTable(
+export const runbooks = pgTable(
   "runbooks",
   {
     id: text("id").primaryKey(),
@@ -432,8 +437,8 @@ export const runbooks = sqliteTable(
     softwareId: text("software_id").references(() => software.id, {
       onDelete: "set null",
     }),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("runbooks_title_idx").on(table.title),
@@ -442,7 +447,7 @@ export const runbooks = sqliteTable(
   ],
 );
 
-export const sshVpnProfiles = sqliteTable(
+export const sshVpnProfiles = pgTable(
   "ssh_vpn_profiles",
   {
     id: text("id").primaryKey(),
@@ -453,7 +458,7 @@ export const sshVpnProfiles = sqliteTable(
       .notNull()
       .default("ssh"),
     host: text("host").notNull(),
-    port: integer("port").notNull().default(22),
+    port: bigint("port", { mode: "number" }).notNull().default(22),
     usernameEnc: text("username_enc"),
     authType: text("auth_type", {
       enum: ["key", "password", "agent", "config_file"],
@@ -472,8 +477,8 @@ export const sshVpnProfiles = sqliteTable(
       onDelete: "set null",
     }),
     tags: text("tags").notNull().default("[]"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("ssh_vpn_profiles_name_idx").on(table.name),
@@ -481,22 +486,22 @@ export const sshVpnProfiles = sqliteTable(
   ],
 );
 
-export const licenses = sqliteTable(
+export const licenses = pgTable(
   "licenses",
   {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     vendor: text("vendor"),
     licenseKeyEnc: text("license_key_enc"),
-    seatsTotal: integer("seats_total").notNull().default(1),
-    seatsUsed: integer("seats_used").notNull().default(0),
-    costCents: integer("cost_cents"),
+    seatsTotal: bigint("seats_total", { mode: "number" }).notNull().default(1),
+    seatsUsed: bigint("seats_used", { mode: "number" }).notNull().default(0),
+    costCents: bigint("cost_cents", { mode: "number" }),
     billingCycle: text("billing_cycle", {
       enum: ["monthly", "annual", "one_time", "free"],
     })
       .notNull()
       .default("annual"),
-    expiresAt: integer("expires_at"),
+    expiresAt: bigint("expires_at", { mode: "number" }),
     status: text("status", {
       enum: ["active", "expiring_soon", "expired", "revoked"],
     })
@@ -507,8 +512,8 @@ export const licenses = sqliteTable(
     }),
     notesEnc: text("notes_enc"),
     tags: text("tags").notNull().default("[]"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("licenses_name_idx").on(table.name),
@@ -517,7 +522,7 @@ export const licenses = sqliteTable(
   ],
 );
 
-export const hardwareAssets = sqliteTable(
+export const hardwareAssets = pgTable(
   "hardware_assets",
   {
     id: text("id").primaryKey(),
@@ -539,12 +544,12 @@ export const hardwareAssets = sqliteTable(
     })
       .notNull()
       .default("active"),
-    warrantyExpiresAt: integer("warranty_expires_at"),
+    warrantyExpiresAt: bigint("warranty_expires_at", { mode: "number" }),
     specsJson: text("specs_json"),
     notesEnc: text("notes_enc"),
     tags: text("tags").notNull().default("[]"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("hardware_assets_name_idx").on(table.name),
@@ -553,7 +558,7 @@ export const hardwareAssets = sqliteTable(
   ],
 );
 
-export const dependencies = sqliteTable(
+export const dependencies = pgTable(
   "dependencies",
   {
     id: text("id").primaryKey(),
@@ -576,8 +581,8 @@ export const dependencies = sqliteTable(
       .notNull()
       .default("medium"),
     notes: text("notes"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
   },
   (table) => [
     index("dependencies_source_idx").on(table.sourceType, table.sourceId),

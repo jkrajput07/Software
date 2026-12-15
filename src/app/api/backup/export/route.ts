@@ -14,18 +14,18 @@ export async function GET() {
   }
 
   try {
-    const encContent = exportEncryptedBackup(session.context.dek);
+    const encContent = await exportEncryptedBackup(session.context.dek);
     const dateStamp = new Date().toISOString().slice(0, 10);
     return new NextResponse(encContent, {
       status: 200,
       headers: {
         "Content-Type": "application/octet-stream",
-        "Content-Disposition": `attachment; filename="opsvault-backup-${dateStamp}.enc"`,
+        "Content-Disposition": `attachment; filename="eagle-eye-backup-${dateStamp}.enc"`,
       },
     });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to export encrypted backup";
+      "Failed to export encrypted backup";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

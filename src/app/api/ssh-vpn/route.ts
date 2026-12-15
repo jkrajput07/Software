@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ profile: created }, { status: 201 });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to save SSH/VPN profile";
+      "Failed to save SSH/VPN profile";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -280,7 +280,7 @@ export function WebsiteEditorDrawer({
           )}
 
           {/* 1. Core Identity, Status & Expiry */}
-          <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-4 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
               <Globe className="h-4 w-4 text-indigo-500" />
               Website Identity, Status & Expiries
@@ -420,7 +420,7 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 2. Admin Panel Credentials */}
-          <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                 <KeyRound className="h-4 w-4 text-indigo-500" />
@@ -497,7 +497,7 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 3. Database Details */}
-          <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                 <Database className="h-4 w-4 text-emerald-500" />
@@ -623,7 +623,7 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 4. cPanel Details */}
-          <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                 <Server className="h-4 w-4 text-amber-500" />
@@ -746,7 +746,7 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 5. Graph API / SMTP Config */}
-          <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                 <Mail className="h-4 w-4 text-indigo-500" />
@@ -983,7 +983,7 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 6. Cloudflare Tunnel Full Details */}
-          <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                 <Cloud className="h-4 w-4 text-amber-500" />
@@ -1110,7 +1110,7 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 7. GitHub Connection */}
-          <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                 <GitBranch className="h-4 w-4 text-emerald-500" />
@@ -1207,7 +1207,7 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 8. Dynamic Custom Fields */}
-          <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
@@ -1296,7 +1296,7 @@ export function WebsiteEditorDrawer({
           </section>
 
           {/* 9. General Notes */}
-          <section className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <section className="space-y-2 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
             <label className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
               General Operational Notes (AES-256 Encrypted)
             </label>

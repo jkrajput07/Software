@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
       workspaceName: result.workspaceName,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Authentication error";
+    const message = "Authentication error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

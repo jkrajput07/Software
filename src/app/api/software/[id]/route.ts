@@ -61,7 +61,7 @@ export async function PUT(
     return NextResponse.json({ software: updated });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to update software";
+      "Failed to update software";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

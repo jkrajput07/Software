@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       autoLockMinutes: result.autoLockMinutes,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Verification failed";
+    const message = "Verification failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

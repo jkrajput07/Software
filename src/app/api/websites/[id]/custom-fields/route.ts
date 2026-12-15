@@ -43,7 +43,7 @@ export async function POST(
     return NextResponse.json({ field }, { status: 201 });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to add custom field";
+      "Failed to add custom field";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

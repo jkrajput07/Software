@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { like, or } from "drizzle-orm";
+import { ilike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   dataEntries,
@@ -76,12 +76,12 @@ export async function GET(req: NextRequest) {
       .from(websites)
       .where(
         or(
-          like(websites.name, pattern),
-          like(websites.url, pattern),
-          like(websites.techStack, pattern),
-          like(websites.primaryEmail, pattern),
-          like(websites.cloudflareTunnelId, pattern),
-          like(websites.githubRepo, pattern),
+          ilike(websites.name, pattern),
+          ilike(websites.url, pattern),
+          ilike(websites.techStack, pattern),
+          ilike(websites.primaryEmail, pattern),
+          ilike(websites.cloudflareTunnelId, pattern),
+          ilike(websites.githubRepo, pattern),
         ),
       )
       .limit(6),
@@ -97,13 +97,13 @@ export async function GET(req: NextRequest) {
       .from(software)
       .where(
         or(
-          like(software.name, pattern),
-          like(software.version, pattern),
-          like(software.domain, pattern),
-          like(software.techStack, pattern),
-          like(software.serverIp, pattern),
-          like(software.serverOs, pattern),
-          like(software.githubRepo, pattern),
+          ilike(software.name, pattern),
+          ilike(software.version, pattern),
+          ilike(software.domain, pattern),
+          ilike(software.techStack, pattern),
+          ilike(software.serverIp, pattern),
+          ilike(software.serverOs, pattern),
+          ilike(software.githubRepo, pattern),
         ),
       )
       .limit(6),
@@ -118,11 +118,11 @@ export async function GET(req: NextRequest) {
       .from(dataEntries)
       .where(
         or(
-          like(dataEntries.title, pattern),
-          like(dataEntries.websiteName, pattern),
-          like(dataEntries.category, pattern),
-          like(dataEntries.customCategory, pattern),
-          like(dataEntries.summary, pattern),
+          ilike(dataEntries.title, pattern),
+          ilike(dataEntries.websiteName, pattern),
+          ilike(dataEntries.category, pattern),
+          ilike(dataEntries.customCategory, pattern),
+          ilike(dataEntries.summary, pattern),
         ),
       )
       .limit(6),
@@ -136,9 +136,9 @@ export async function GET(req: NextRequest) {
       .from(passwords)
       .where(
         or(
-          like(passwords.title, pattern),
-          like(passwords.url, pattern),
-          like(passwords.category, pattern),
+          ilike(passwords.title, pattern),
+          ilike(passwords.url, pattern),
+          ilike(passwords.category, pattern),
         ),
       )
       .limit(6),
@@ -153,9 +153,9 @@ export async function GET(req: NextRequest) {
       .from(envConfigs)
       .where(
         or(
-          like(envConfigs.filename, pattern),
-          like(envConfigs.entityName, pattern),
-          like(envConfigs.notes, pattern),
+          ilike(envConfigs.filename, pattern),
+          ilike(envConfigs.entityName, pattern),
+          ilike(envConfigs.notes, pattern),
         ),
       )
       .limit(6),
@@ -170,9 +170,9 @@ export async function GET(req: NextRequest) {
       .from(incidentLogs)
       .where(
         or(
-          like(incidentLogs.title, pattern),
-          like(incidentLogs.entityName, pattern),
-          like(incidentLogs.notes, pattern),
+          ilike(incidentLogs.title, pattern),
+          ilike(incidentLogs.entityName, pattern),
+          ilike(incidentLogs.notes, pattern),
         ),
       )
       .limit(6),
@@ -187,9 +187,9 @@ export async function GET(req: NextRequest) {
       .from(runbooks)
       .where(
         or(
-          like(runbooks.title, pattern),
-          like(runbooks.summary, pattern),
-          like(runbooks.tags, pattern),
+          ilike(runbooks.title, pattern),
+          ilike(runbooks.summary, pattern),
+          ilike(runbooks.tags, pattern),
         ),
       )
       .limit(6),
@@ -203,8 +203,8 @@ export async function GET(req: NextRequest) {
       .from(sshVpnProfiles)
       .where(
         or(
-          like(sshVpnProfiles.name, pattern),
-          like(sshVpnProfiles.host, pattern),
+          ilike(sshVpnProfiles.name, pattern),
+          ilike(sshVpnProfiles.host, pattern),
         ),
       )
       .limit(6),
@@ -217,7 +217,7 @@ export async function GET(req: NextRequest) {
       })
       .from(licenses)
       .where(
-        or(like(licenses.name, pattern), like(licenses.vendor, pattern)),
+        or(ilike(licenses.name, pattern), ilike(licenses.vendor, pattern)),
       )
       .limit(6),
     db
@@ -230,9 +230,9 @@ export async function GET(req: NextRequest) {
       .from(hardwareAssets)
       .where(
         or(
-          like(hardwareAssets.name, pattern),
-          like(hardwareAssets.ipAddress, pattern),
-          like(hardwareAssets.location, pattern),
+          ilike(hardwareAssets.name, pattern),
+          ilike(hardwareAssets.ipAddress, pattern),
+          ilike(hardwareAssets.location, pattern),
         ),
       )
       .limit(6),

@@ -60,7 +60,7 @@ export async function PUT(
 
     return NextResponse.json({ website: updated });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to update website";
+    const message = "Failed to update website";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

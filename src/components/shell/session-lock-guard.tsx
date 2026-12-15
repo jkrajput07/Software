@@ -56,13 +56,17 @@ export function SessionLockGuard({
 
   const recordActivity = useCallback(() => {
     const now = Date.now();
+    if (now - lastActivityRef.current >= timeoutMs) {
+      void triggerAutoLock();
+      return;
+    }
     lastActivityRef.current = now;
     setWarningSeconds(null);
 
     if (now - lastHeartbeatRef.current >= 30_000) {
       void sendHeartbeat();
     }
-  }, [sendHeartbeat]);
+  }, [sendHeartbeat, timeoutMs, triggerAutoLock]);
 
   useEffect(() => {
     lastActivityRef.current = Date.now();
@@ -71,11 +75,10 @@ export function SessionLockGuard({
 
   useEffect(() => {
     const events: (keyof WindowEventMap)[] = [
-      "mousemove",
-      "mousedown",
+      "pointermove",
+      "pointerdown",
       "keydown",
       "scroll",
-      "touchstart",
     ];
     let throttleTimer: number | null = null;
     const onUserActivity = () => {
@@ -87,7 +90,7 @@ export function SessionLockGuard({
     };
 
     for (const ev of events) {
-      window.addEventListener(ev, onUserActivity, { passive: true });
+      window.addEventListener(ev, onUserActivity, { passive: true, capture: true });
     }
 
     const tick = window.setInterval(() => {
@@ -107,7 +110,7 @@ export function SessionLockGuard({
 
     return () => {
       for (const ev of events) {
-        window.removeEventListener(ev, onUserActivity);
+        window.removeEventListener(ev, onUserActivity, true);
       }
       window.clearInterval(tick);
       if (throttleTimer !== null) {
@@ -136,7 +139,6 @@ export function SessionLockGuard({
         type="button"
         onClick={() => {
           recordActivity();
-          void sendHeartbeat();
         }}
         className="rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
       >

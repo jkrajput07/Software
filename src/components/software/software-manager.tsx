@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Activity,
@@ -27,8 +29,8 @@ import type {
 import { cn } from "@/lib/utils";
 import { GithubVisibilityBadge } from "@/components/websites/badges";
 import { HostingBadge, ServerHealthBadge } from "./software-badges";
-import { SoftwareSlideover } from "./software-slideover";
-import { SoftwareEditorDrawer } from "./software-editor-drawer";
+const SoftwareSlideover = dynamic(() => import("./software-slideover").then(m => m.SoftwareSlideover));
+const SoftwareEditorDrawer = dynamic(() => import("./software-editor-drawer").then(m => m.SoftwareEditorDrawer));
 
 interface SoftwareManagerProps {
   initialData: ListSoftwareResult;
@@ -101,27 +103,40 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
     }
   }, [router]);
 
+  const detailRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => detailRequest.current?.abort(), []);
+
   const openDetailById = useCallback(
     async (id: string) => {
+      detailRequest.current?.abort();
+      const controller = new AbortController();
+      detailRequest.current = controller;
+      setSelectedItem(null);
       setSlideoverOpen(true);
       setDetailLoading(true);
       try {
-        const res = await fetch(`/api/software/${id}`);
+        const res = await fetch(`/api/software/${encodeURIComponent(id)}`, { signal: controller.signal });
+        if (controller.signal.aborted) return;
         if (res.status === 401) {
           router.push("/login?reason=locked");
           return;
         }
         if (res.ok) {
           const json = (await res.json()) as { software: SoftwareDetailDTO };
-          setSelectedItem(json.software);
+          if (!controller.signal.aborted) setSelectedItem(json.software);
         } else {
           setSlideoverOpen(false);
         }
+      } catch {
+        if (!controller.signal.aborted) {
+          setSlideoverOpen(false);
+          showToast("Unable to load details. Please retry.");
+        }
       } finally {
-        setDetailLoading(false);
+        if (!controller.signal.aborted) setDetailLoading(false);
       }
     },
-    [router],
+    [router, showToast],
   );
 
   useEffect(() => {
@@ -190,6 +205,8 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
   }
 
   function handleSaved(saved: SoftwareDetailDTO, isEdit: boolean) {
+    detailRequest.current?.abort();
+    setDetailLoading(false);
     setEditorOpen(false);
     setEditingItem(null);
     setSelectedItem(saved);
@@ -332,7 +349,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]">
+      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-white/[0.08] dark:bg-[#111113]">
         {filteredItems.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-white/10 dark:bg-[#09090B]">
@@ -536,20 +553,25 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
         )}
       </div>
 
-      <SoftwareSlideover
+      {slideoverOpen && <SoftwareSlideover
         item={selectedItem}
         loading={detailLoading}
         open={slideoverOpen}
-        onClose={() => setSlideoverOpen(false)}
+        onClose={() => {
+          detailRequest.current?.abort();
+          setDetailLoading(false);
+          setSlideoverOpen(false);
+          setSelectedItem(null);
+        }}
         onEdit={(s) => {
           setEditingItem(s);
           setEditorOpen(true);
         }}
         onDelete={handleDelete}
         onRefresh={handleRefreshItem}
-      />
+      />}
 
-      <SoftwareEditorDrawer
+      {editorOpen && <SoftwareEditorDrawer
         open={editorOpen}
         editingItem={editingItem}
         onClose={() => {
@@ -557,7 +579,7 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
           setEditingItem(null);
         }}
         onSaved={handleSaved}
-      />
+      />}
 
       {toast && (
         <div

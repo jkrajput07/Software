@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useListRequest } from "@/components/use-list-request";
+import React, { useState } from "react";
 import {
   Cpu,
   Eye,
@@ -23,7 +24,6 @@ import {
 export function HardwareManager() {
   const [assets, setAssets] = useState<HardwareSummaryDTO[]>([]);
   const [selected, setSelected] = useState<HardwareDetailDTO | null>(null);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<HardwareType | "all">("all");
   const [revealPassword, setRevealPassword] = useState(false);
@@ -46,26 +46,14 @@ export function HardwareManager() {
     { key: "", value: "" },
   ]);
 
-  const fetchList = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set("q", search.trim());
-      if (typeFilter !== "all") params.set("type", typeFilter);
-      const res = await fetch(`/api/hardware?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setAssets(data.assets ?? []);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [search, typeFilter]);
-
-  useEffect(() => {
-    const t = setTimeout(fetchList, 150);
-    return () => clearTimeout(t);
-  }, [fetchList]);
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("q", search.trim());
+  if (typeFilter !== "all") params.set("type", typeFilter);
+  const { loading, failed, refresh: fetchList } = useListRequest<{
+    assets: typeof assets;
+  }>(`/api/hardware?${params.toString()}`, data => {
+    setAssets(data.assets ?? []);
+  });
 
   async function selectAsset(id: string) {
     setRevealPassword(false);
@@ -324,7 +312,11 @@ export function HardwareManager() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-5">
-          {loading ? (
+          {failed ? (
+            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchList()}>
+              Could not load records. Retry
+            </button>
+          ) : loading ? (
             <p className="text-xs text-[var(--text-muted)]">Loading hardware...</p>
           ) : assets.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-xs text-[var(--text-muted)]">

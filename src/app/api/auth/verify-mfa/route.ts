@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       autoLockMinutes: result.autoLockMinutes,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "MFA verification failed";
+    const message = "MFA verification failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

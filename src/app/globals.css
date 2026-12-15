@@ -11,7 +11,7 @@
 
 :root {
   color-scheme: light;
-  --bg-canvas: #fafafa;
+  --bg-canvas: #f3f5f8;
   --bg-surface: #ffffff;
   --bg-subtle: #f4f4f5;
   --border-subtle: #e4e4e7;
@@ -26,7 +26,7 @@
 
 .dark {
   color-scheme: dark;
-  --bg-canvas: #09090b;
+  --bg-canvas: #0c1018;
   --bg-surface: #111113;
   --bg-subtle: #18181b;
   --border-subtle: rgba(255, 255, 255, 0.08);
@@ -70,4 +70,20 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(113, 113, 122, 0.5);
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button:enabled { cursor: pointer; }
+table { font-variant-numeric: tabular-nums; }
+thead th { white-space: nowrap; }
+tbody tr:focus-within { background-color: var(--bg-subtle); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, desc, eq, like, or } from "drizzle-orm";
+import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { hardwareAssets, type HardwareAssetRow } from "@/db/schema";
 import { decryptField, encryptField } from "./vault-helpers";
@@ -61,12 +61,12 @@ export async function listHardwareAssets(options: {
     const pattern = `%${options.search.trim()}%`;
     conditions.push(
       or(
-        like(hardwareAssets.name, pattern),
-        like(hardwareAssets.ipAddress, pattern),
-        like(hardwareAssets.location, pattern),
-        like(hardwareAssets.manufacturer, pattern),
-        like(hardwareAssets.model, pattern),
-        like(hardwareAssets.assetTag, pattern),
+        ilike(hardwareAssets.name, pattern),
+        ilike(hardwareAssets.ipAddress, pattern),
+        ilike(hardwareAssets.location, pattern),
+        ilike(hardwareAssets.manufacturer, pattern),
+        ilike(hardwareAssets.model, pattern),
+        ilike(hardwareAssets.assetTag, pattern),
       ),
     );
   }

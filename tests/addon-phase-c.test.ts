@@ -4,7 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { getDatabaseHandle, resetDatabaseHandle } from "@/db";
+import { getDatabaseHandle, resetDatabaseHandle } from "./database";
 import { sshVpnProfiles } from "@/db/schema";
 import {
   createSshVpnProfile,
@@ -127,7 +127,7 @@ describe("Addon Phase C — SSH/VPN, Licenses, Hardware & Encrypted Backup", () 
     expect(await deleteHardwareAsset(hw.id)).toBe(true);
   });
 
-  it("exports and restores AES-256 encrypted .enc database backups cleanly", async () => {
+  it.runIf(process.env.VAULT_PG_TEST === "1")("exports and restores AES-256 encrypted .enc database backups cleanly", async () => {
     const hw = await createHardwareAsset(
       {
         name: "Backup Test Router",
@@ -140,15 +140,17 @@ describe("Addon Phase C — SSH/VPN, Licenses, Hardware & Encrypted Backup", () 
       dek,
     );
 
-    const encBackup = exportEncryptedBackup(dek);
-    expect(encBackup).toContain("opsvault-backup-v1");
+    const encBackup = await exportEncryptedBackup(dek);
+    expect(encBackup).toContain("opsvault-postgres-v2");
     expect(encBackup).not.toContain("Backup Test Router");
 
     // Delete the asset, then restore the backup and verify it returns
     await deleteHardwareAsset(hw.id);
     expect(await getHardwareAssetById(hw.id, dek)).toBeNull();
 
-    const restored = restoreEncryptedBackup(encBackup, dek);
+    await expect(restoreEncryptedBackup(encBackup, Buffer.alloc(32, 5))).rejects.toThrow();
+    expect(await getHardwareAssetById(hw.id, dek)).toBeNull();
+    const restored = await restoreEncryptedBackup(encBackup, dek);
     expect(restored.restoredBytes).toBeGreaterThan(0);
 
     const afterRestore = await getHardwareAssetById(hw.id, dek);

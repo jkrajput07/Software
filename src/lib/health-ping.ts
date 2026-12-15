@@ -29,9 +29,10 @@ export async function pingHttp(
   try {
     const res = await fetch(normalized, {
       method: "GET",
-      redirect: "follow",
+      redirect: "manual",
       signal: AbortSignal.timeout(timeoutMs),
     });
+    await res.body?.cancel();
     const latencyMs = Date.now() - start;
     const online = res.status >= 200 && res.status < 500;
     return {

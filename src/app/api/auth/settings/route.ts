@@ -44,7 +44,7 @@ export async function PATCH(req: NextRequest) {
       workspaceName: updated.workspaceName,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to update settings";
+    const message = "Failed to update settings";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

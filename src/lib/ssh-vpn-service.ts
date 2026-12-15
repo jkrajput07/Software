@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, desc, eq, like, or } from "drizzle-orm";
+import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sshVpnProfiles, type SshVpnProfileRow } from "@/db/schema";
 import { decryptField, encryptField } from "./vault-helpers";
@@ -51,10 +51,10 @@ export async function listSshVpnProfiles(options: {
     const pattern = `%${options.search.trim()}%`;
     conditions.push(
       or(
-        like(sshVpnProfiles.name, pattern),
-        like(sshVpnProfiles.host, pattern),
-        like(sshVpnProfiles.jumpHost, pattern),
-        like(sshVpnProfiles.tags, pattern),
+        ilike(sshVpnProfiles.name, pattern),
+        ilike(sshVpnProfiles.host, pattern),
+        ilike(sshVpnProfiles.jumpHost, pattern),
+        ilike(sshVpnProfiles.tags, pattern),
       ),
     );
   }

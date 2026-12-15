@@ -4,7 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { getDatabaseHandle, resetDatabaseHandle } from "@/db";
+import { getDatabaseHandle, resetDatabaseHandle } from "./database";
 import { envConfigs, websites } from "@/db/schema";
 import {
   createEnvConfigSnapshot,

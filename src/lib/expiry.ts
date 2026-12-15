@@ -8,6 +8,9 @@ export interface ExpiryEvaluation {
   isoDate: string | null;
 }
 
+const expiryDateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+});
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export function formatIsoDateInput(timestampMs: number | null | undefined): string {
@@ -55,12 +58,7 @@ export function evaluateExpiry(
 
   const diffMs = timestampMs - nowMs;
   const daysRemaining = Math.ceil(diffMs / MS_PER_DAY);
-  const shortDate = d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const shortDate = expiryDateFormatter.format(d);
   const isoDate = d.toISOString().slice(0, 10);
 
   if (diffMs < 0) {

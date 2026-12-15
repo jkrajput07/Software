@@ -35,13 +35,9 @@ export function Topbar({
   const isLowTime = remainingSeconds <= 60;
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 bg-white/80 px-5 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#09090B]/80">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-4 border-b border-zinc-200 bg-white/80 px-2 sm:px-5 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#09090B]/80">
       {/* Left: Active Module Breadcrumb */}
       <div className="flex min-w-0 items-center gap-2">
-        <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">
-          OpsVault
-        </span>
-        <span className="text-xs text-zinc-300 dark:text-zinc-700">/</span>
         <h1 className="truncate text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
           {currentNav.label}
         </h1>
@@ -51,14 +47,14 @@ export function Topbar({
       <button
         type="button"
         onClick={onOpenSearch}
-        data-testid="global-search-trigger"
-        className="flex w-full max-w-sm items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-500 transition hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-white/20 dark:hover:bg-[#18181B]"
+        aria-label="Search workspace" data-testid="global-search-trigger"
+        className="flex ml-auto shrink-0 md:shrink md:ml-0 md:w-full max-w-sm items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-500 transition hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-white/20 dark:hover:bg-[#18181B]"
       >
         <span className="inline-flex items-center gap-2 truncate">
           <Search className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-          <span className="truncate">Search assets, vaults, commands...</span>
+          <span className="hidden md:block truncate">Search assets, vaults, commands...</span>
         </span>
-        <kbd className="ml-3 shrink-0 rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400">
+        <kbd className="hidden lg:inline ml-3 shrink-0 rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400">
           Ctrl K
         </kbd>
       </button>

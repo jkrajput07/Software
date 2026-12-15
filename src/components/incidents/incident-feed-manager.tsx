@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useListRequest } from "@/components/use-list-request";
+import React, { useState } from "react";
 import { Activity, CheckCircle2, Plus, Search, Trash2 } from "lucide-react";
 import {
   INCIDENT_CATEGORIES,
@@ -32,7 +33,6 @@ const CATEGORY_LABEL: Record<IncidentCategory, string> = {
 
 export function IncidentFeedManager() {
   const [items, setItems] = useState<IncidentLogDTO[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [severityFilter, setSeverityFilter] = useState<IncidentSeverity | "all">("all");
   const [categoryFilter, setCategoryFilter] = useState<IncidentCategory | "all">("all");
@@ -48,27 +48,15 @@ export function IncidentFeedManager() {
   const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState("");
 
-  const fetchFeed = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set("q", search.trim());
-      if (severityFilter !== "all") params.set("severity", severityFilter);
-      if (categoryFilter !== "all") params.set("category", categoryFilter);
-      const res = await fetch(`/api/incidents?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setItems(data.incidents ?? []);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [search, severityFilter, categoryFilter]);
-
-  useEffect(() => {
-    const t = setTimeout(fetchFeed, 150);
-    return () => clearTimeout(t);
-  }, [fetchFeed]);
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("q", search.trim());
+  if (severityFilter !== "all") params.set("severity", severityFilter);
+  if (categoryFilter !== "all") params.set("category", categoryFilter);
+  const { loading, failed, refresh: fetchFeed } = useListRequest<{
+    incidents: typeof items;
+  }>(`/api/incidents?${params.toString()}`, data => {
+    setItems(data.incidents ?? []);
+  });
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -275,7 +263,11 @@ export function IncidentFeedManager() {
         </select>
       </div>
 
-      {loading ? (
+      {failed ? (
+            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchFeed()}>
+              Could not load records. Retry
+            </button>
+          ) : loading ? (
         <p className="text-xs text-[var(--text-muted)]">Loading feed...</p>
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-10 text-center text-xs text-[var(--text-muted)]">

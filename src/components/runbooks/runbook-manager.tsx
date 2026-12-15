@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useListRequest } from "@/components/use-list-request";
+import React, { useState } from "react";
 import {
   BookOpen,
   Check,
@@ -30,7 +31,6 @@ const SEVERITY_BADGE: Record<RunbookSeverity, string> = {
 export function RunbookManager() {
   const [items, setItems] = useState<RunbookDTO[]>([]);
   const [selected, setSelected] = useState<RunbookDTO | null>(null);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<RunbookCategory | "all">("all");
   const [severityFilter, setSeverityFilter] = useState<RunbookSeverity | "all">("all");
@@ -51,27 +51,15 @@ export function RunbookManager() {
     { label: "", command: "", description: "" },
   ]);
 
-  const fetchRunbooks = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set("q", search.trim());
-      if (categoryFilter !== "all") params.set("category", categoryFilter);
-      if (severityFilter !== "all") params.set("severity", severityFilter);
-      const res = await fetch(`/api/runbooks?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setItems(data.runbooks ?? []);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [search, categoryFilter, severityFilter]);
-
-  useEffect(() => {
-    const t = setTimeout(fetchRunbooks, 150);
-    return () => clearTimeout(t);
-  }, [fetchRunbooks]);
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("q", search.trim());
+  if (categoryFilter !== "all") params.set("category", categoryFilter);
+  if (severityFilter !== "all") params.set("severity", severityFilter);
+  const { loading, failed, refresh: fetchRunbooks } = useListRequest<{
+    runbooks: typeof items;
+  }>(`/api/runbooks?${params.toString()}`, data => {
+    setItems(data.runbooks ?? []);
+  });
 
   function resetForm() {
     setEditingId(null);
@@ -382,7 +370,11 @@ export function RunbookManager() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-5">
-          {loading ? (
+          {failed ? (
+            <button type="button" className="text-sm text-indigo-600 dark:text-indigo-300" onClick={() => void fetchRunbooks()}>
+              Could not load records. Retry
+            </button>
+          ) : loading ? (
             <p className="text-xs text-[var(--text-muted)]">Loading runbooks...</p>
           ) : items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-xs text-[var(--text-muted)]">

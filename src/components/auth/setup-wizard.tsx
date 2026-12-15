@@ -1,5 +1,6 @@
 "use client";
 
+import { EagleBrand } from "@/components/eagle-brand";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -14,7 +15,6 @@ import {
   KeyRound,
   Lock,
   Moon,
-  ShieldCheck,
   Smartphone,
   Sun,
 } from "lucide-react";
@@ -53,7 +53,7 @@ export function SetupWizard() {
   const { theme, toggleTheme } = useTheme();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [workspaceName, setWorkspaceName] = useState("OpsVault Control Center");
+  const [workspaceName, setWorkspaceName] = useState("Eagle Eye");
   const [masterPassword, setMasterPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [autoLockMinutes, setAutoLockMinutes] = useState<number>(15);
@@ -159,7 +159,7 @@ export function SetupWizard() {
 
   function handleDownloadRecoveryCodes() {
     const content = [
-      `OpsVault Control Center — Offline Backup Recovery Codes`,
+      `Eagle Eye — Offline Backup Recovery Codes`,
       `Workspace: ${workspaceName}`,
       `Generated: ${new Date().toISOString()}`,
       ``,
@@ -174,7 +174,7 @@ export function SetupWizard() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "opsvault-recovery-codes.txt";
+    a.download = "eagle-eye-recovery-codes.txt";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -213,18 +213,10 @@ export function SetupWizard() {
       </button>
 
       <div className="relative z-10 w-full max-w-lg">
-        {/* Brand Header */}
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-500 dark:text-indigo-400">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Initialize OpsVault Control Center
-          </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            100% Offline • AES-256-GCM Encrypted SQLite Vault
-          </p>
-        </div>
+        <header className="mb-7">
+          <EagleBrand large />
+          <h1 className="mt-5 text-lg font-semibold">Set up your workspace</h1>
+        </header>
 
         {/* Stepper */}
         <div className="mb-6 grid grid-cols-3 gap-2">
@@ -257,7 +249,7 @@ export function SetupWizard() {
         </div>
 
         {/* Main Card */}
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#111113] dark:shadow-2xl dark:shadow-black/40">
+        <div className="rounded-xl border border-zinc-200 bg-white shadow-xs p-6 shadow-sm dark:border-white/10 dark:bg-[#111113] dark:shadow-2xl dark:shadow-black/40">
           {error && (
             <div
               role="alert"
@@ -293,7 +285,7 @@ export function SetupWizard() {
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
                   className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-100"
-                  placeholder="OpsVault Control Center"
+                  placeholder="Eagle Eye"
                 />
               </div>
 

@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ asset: created }, { status: 201 });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to save hardware asset";
+      "Failed to save hardware asset";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

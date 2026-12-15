@@ -463,7 +463,7 @@ export function WebsiteSlideover({
                   </div>
 
                   {/* Admin Panel Credentials */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <KeyRound className="h-4 w-4 text-indigo-500" />
                       Admin Panel Credentials
@@ -495,7 +495,7 @@ export function WebsiteSlideover({
                   </section>
 
                   {/* Database Credentials */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <Database className="h-4 w-4 text-emerald-500" />
                       Database Connection & Password
@@ -535,7 +535,7 @@ export function WebsiteSlideover({
                   </section>
 
                   {/* cPanel Credentials */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <Server className="h-4 w-4 text-amber-500" />
                       cPanel Access & Password
@@ -580,7 +580,7 @@ export function WebsiteSlideover({
               {tab === "infra" && (
                 <div className="space-y-5">
                   {/* Graph API / SMTP Config */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         <Mail className="h-4 w-4 text-indigo-500" />
@@ -646,7 +646,7 @@ export function WebsiteSlideover({
                   </section>
 
                   {/* Cloudflare Tunnel Full Details */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <Cloud className="h-4 w-4 text-amber-500" />
                       Cloudflare Tunnel Full Details
@@ -689,7 +689,7 @@ export function WebsiteSlideover({
                   </section>
 
                   {/* GitHub Connection */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         <GitBranch className="h-4 w-4 text-emerald-500" />

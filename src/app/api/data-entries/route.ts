@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ entry: created }, { status: 201 });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to create data entry";
+      "Failed to create data entry";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

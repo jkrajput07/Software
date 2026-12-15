@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { and, desc, eq, isNull, like, or } from "drizzle-orm";
-import { getDb } from "@/db";
+import { and, desc, eq, isNull, ilike, or } from "drizzle-orm";
+import { atomic, getDb } from "@/db";
 import { envConfigs, type EnvConfigRow } from "@/db/schema";
 import { decryptField, encryptField } from "./vault-helpers";
 import { recordAuditEvent } from "./audit";
@@ -60,9 +60,9 @@ export async function listEnvConfigs(
     const pattern = `%${options.search.trim()}%`;
     conditions.push(
       or(
-        like(envConfigs.filename, pattern),
-        like(envConfigs.entityName, pattern),
-        like(envConfigs.notes, pattern),
+        ilike(envConfigs.filename, pattern),
+        ilike(envConfigs.entityName, pattern),
+        ilike(envConfigs.notes, pattern),
       ),
     );
   }
@@ -165,13 +165,6 @@ export async function createEnvConfigSnapshot(
 
   const nextVersion = existing.length > 0 ? existing[0].version + 1 : 1;
 
-  if (existing.length > 0) {
-    await db
-      .update(envConfigs)
-      .set({ isLatest: false, updatedAt: now })
-      .where(matchCond);
-  }
-
   const contentEnc = encryptField(
     input.content,
     dek,
@@ -183,21 +176,25 @@ export async function createEnvConfigSnapshot(
     throw new Error("Failed to encrypt configuration content");
   }
 
-  await db.insert(envConfigs).values({
-    id,
-    entityType: input.entityType,
-    entityId,
-    entityName,
-    filename: input.filename,
-    fileFormat,
-    environment: input.environment,
-    version: nextVersion,
-    isLatest: true,
-    contentEnc,
-    notes: input.notes?.trim() || null,
-    createdAt: now,
-    updatedAt: now,
-  });
+  await atomic([
+    db.update(envConfigs).set({ isLatest: false, updatedAt: now })
+      .where(and(matchCond, eq(envConfigs.isLatest, true))),
+    db.insert(envConfigs).values({
+      id,
+      entityType: input.entityType,
+      entityId,
+      entityName,
+      filename: input.filename,
+      fileFormat,
+      environment: input.environment,
+      version: nextVersion,
+      isLatest: true,
+      contentEnc,
+      notes: input.notes?.trim() || null,
+      createdAt: now,
+      updatedAt: now,
+    }),
+  ]);
 
   await recordAuditEvent("ENV_CONFIG_CREATED", {
     filename: input.filename,
@@ -215,7 +212,8 @@ export async function deleteEnvConfig(id: string): Promise<boolean> {
   const [row] = await db.select().from(envConfigs).where(eq(envConfigs.id, id));
   if (!row) return false;
 
-  await db.delete(envConfigs).where(eq(envConfigs.id, id));
+  const deletion = db.delete(envConfigs).where(eq(envConfigs.id, id));
+  let previousId: string | undefined;
 
   if (row.isLatest) {
     const matchCond = row.entityId
@@ -232,20 +230,13 @@ export async function deleteEnvConfig(id: string): Promise<boolean> {
           eq(envConfigs.environment, row.environment),
         );
 
-    const [prev] = await db
-      .select({ id: envConfigs.id })
-      .from(envConfigs)
-      .where(matchCond)
-      .orderBy(desc(envConfigs.version))
-      .limit(1);
-
-    if (prev) {
-      await db
-        .update(envConfigs)
-        .set({ isLatest: true, updatedAt: Date.now() })
-        .where(eq(envConfigs.id, prev.id));
-    }
+    const [, previous] = await db.select({ id: envConfigs.id }).from(envConfigs)
+      .where(matchCond).orderBy(desc(envConfigs.version)).limit(2);
+    previousId = previous?.id;
   }
+  await atomic(previousId ? [deletion, db.update(envConfigs)
+    .set({ isLatest: true, updatedAt: Date.now() })
+    .where(eq(envConfigs.id, previousId))] : [deletion]);
 
   await recordAuditEvent("ENV_CONFIG_DELETED", {
     filename: row.filename,

@@ -4,7 +4,7 @@ import path from "node:path";
 import http from "node:http";
 import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { getDatabaseHandle, resetDatabaseHandle } from "@/db";
+import { getDatabaseHandle, resetDatabaseHandle } from "./database";
 import { passwords, software, websites } from "@/db/schema";
 import { encryptField } from "@/lib/vault-helpers";
 import {

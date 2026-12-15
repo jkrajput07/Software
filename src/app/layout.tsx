@@ -3,9 +3,8 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OpsVault — Enterprise Local Operations & Asset Control Center",
-  description:
-    "Offline-capable local enterprise asset, operations, and AES-256 encrypted credential control center.",
+  title: "Eagle Eye",
+  description: "Manage software, infrastructure and credentials in one workspace.",
 };
 
 const themeInitScript = `

@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Activity,
@@ -30,8 +32,8 @@ import {
   GithubVisibilityBadge,
   WebsiteStatusBadge,
 } from "./badges";
-import { WebsiteSlideover } from "./website-slideover";
-import { WebsiteEditorDrawer } from "./website-editor-drawer";
+const WebsiteSlideover = dynamic(() => import("./website-slideover").then(m => m.WebsiteSlideover));
+const WebsiteEditorDrawer = dynamic(() => import("./website-editor-drawer").then(m => m.WebsiteEditorDrawer));
 
 interface WebsitesManagerProps {
   initialData: ListWebsitesResult;
@@ -105,27 +107,40 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
     }
   }, [router]);
 
+  const detailRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => detailRequest.current?.abort(), []);
+
   const openDetailById = useCallback(
     async (id: string) => {
+      detailRequest.current?.abort();
+      const controller = new AbortController();
+      detailRequest.current = controller;
+      setSelectedWebsite(null);
       setSlideoverOpen(true);
       setDetailLoading(true);
       try {
-        const res = await fetch(`/api/websites/${id}`);
+        const res = await fetch(`/api/websites/${encodeURIComponent(id)}`, { signal: controller.signal });
+        if (controller.signal.aborted) return;
         if (res.status === 401) {
           router.push("/login?reason=locked");
           return;
         }
         if (res.ok) {
           const json = (await res.json()) as { website: WebsiteDetailDTO };
-          setSelectedWebsite(json.website);
+          if (!controller.signal.aborted) setSelectedWebsite(json.website);
         } else {
           setSlideoverOpen(false);
         }
+      } catch {
+        if (!controller.signal.aborted) {
+          setSlideoverOpen(false);
+          showToast("Unable to load details. Please retry.");
+        }
       } finally {
-        setDetailLoading(false);
+        if (!controller.signal.aborted) setDetailLoading(false);
       }
     },
-    [router],
+    [router, showToast],
   );
 
   // Deep-link support from Ctrl+K or Dashboard Expiry Alerts (?select=<id> or ?alerts=1)
@@ -198,6 +213,8 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
   }
 
   function handleSaved(saved: WebsiteDetailDTO, isEdit: boolean) {
+    detailRequest.current?.abort();
+    setDetailLoading(false);
     setEditorOpen(false);
     setEditingWebsite(null);
     setSelectedWebsite(saved);
@@ -353,7 +370,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
       </div>
 
       {/* Websites Table */}
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]">
+      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-white/[0.08] dark:bg-[#111113]">
         {filteredItems.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-400">
@@ -560,21 +577,26 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
       </div>
 
       {/* Slide-over Detail View */}
-      <WebsiteSlideover
+      {slideoverOpen && <WebsiteSlideover
         website={selectedWebsite}
         loading={detailLoading}
         open={slideoverOpen}
-        onClose={() => setSlideoverOpen(false)}
+        onClose={() => {
+          detailRequest.current?.abort();
+          setDetailLoading(false);
+          setSlideoverOpen(false);
+          setSelectedWebsite(null);
+        }}
         onEdit={(w) => {
           setEditingWebsite(w);
           setEditorOpen(true);
         }}
         onDelete={handleDeleteWebsite}
         onRefreshWebsite={handleRefreshWebsite}
-      />
+      />}
 
       {/* Full Create / Edit Drawer */}
-      <WebsiteEditorDrawer
+      {editorOpen && <WebsiteEditorDrawer
         open={editorOpen}
         editingWebsite={editingWebsite}
         onClose={() => {
@@ -582,7 +604,7 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
           setEditingWebsite(null);
         }}
         onSaved={handleSaved}
-      />
+      />}
 
       {/* Ephemeral feedback toast */}
       {toast && (

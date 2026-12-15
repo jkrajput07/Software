@@ -35,7 +35,7 @@ export async function PATCH(
     return NextResponse.json({ incident: updated });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to update incident";
+      "Failed to update incident";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

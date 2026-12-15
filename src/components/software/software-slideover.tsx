@@ -367,7 +367,7 @@ export function SoftwareSlideover({
                     )}
                   </div>
 
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <Server className="h-4 w-4 text-indigo-500" />
                       Server Details (IP, OS, Specs &amp; SSH Access)
@@ -431,7 +431,7 @@ export function SoftwareSlideover({
               {/* TAB 2: BUILD COMMAND & SERVER HEALTH / STORAGE */}
               {tab === "build" && (
                 <div className="space-y-5">
-                  <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         <Terminal className="h-4 w-4 text-indigo-500" />
@@ -474,7 +474,7 @@ export function SoftwareSlideover({
                     )}
                   </section>
 
-                  <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-3 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         <Activity className="h-4 w-4 text-emerald-500" />
@@ -512,7 +512,7 @@ export function SoftwareSlideover({
               {tab === "connections" && (
                 <div className="space-y-5">
                   {/* Database */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <Database className="h-4 w-4 text-emerald-500" />
                       Database Configuration
@@ -548,7 +548,7 @@ export function SoftwareSlideover({
                   </section>
 
                   {/* APIs */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <Webhook className="h-4 w-4 text-indigo-500" />
                       APIs &amp; Integrations
@@ -579,7 +579,7 @@ export function SoftwareSlideover({
                   </section>
 
                   {/* Graph API / SMTP */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         <Mail className="h-4 w-4 text-amber-500" />
@@ -630,7 +630,7 @@ export function SoftwareSlideover({
                   </section>
 
                   {/* GitHub */}
-                  <section className="space-y-2.5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+                  <section className="space-y-2.5 rounded-xl border border-zinc-200 bg-white shadow-xs p-4 dark:border-white/[0.08] dark:bg-[#111113]">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         <GitBranch className="h-4 w-4 text-emerald-500" />

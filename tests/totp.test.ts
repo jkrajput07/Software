@@ -7,11 +7,11 @@ import {
 
 describe("Offline TOTP MFA", () => {
   it("generates an offline data-URL QR code and valid otpauth URI", async () => {
-    const setup = await generateTotpSetup("OpsVault HQ");
+    const setup = await generateTotpSetup("Main office");
 
     expect(setup.secretBase32).toMatch(/^[A-Z2-7]+=*$/);
     expect(setup.otpauthUri).toContain("otpauth://totp/");
-    expect(setup.otpauthUri).toContain("OpsVault");
+    expect(new URL(setup.otpauthUri).searchParams.get("issuer")).toBe("Eagle Eye");
     // Must be locally rendered base64 PNG data URI — never an external URL
     expect(setup.qrDataUrl.startsWith("data:image/png;base64,")).toBe(true);
   });

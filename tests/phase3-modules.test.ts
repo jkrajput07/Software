@@ -1,8 +1,9 @@
+import { rawRowForTest } from "./raw";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { getDatabaseHandle, resetDatabaseHandle } from "@/db";
+import { getDatabaseHandle, resetDatabaseHandle } from "./database";
 import { generateDek, isEncryptedEnvelope } from "@/lib/crypto";
 import {
   addSoftwareCustomField,
@@ -142,13 +143,9 @@ describe("Phase 3: Software Manager, Data Entry Tracker & Manual Password Vault"
 
     // Raw SQLite inspection: zero plaintext secrets on disk
     const { sqlite } = getDatabaseHandle();
-    const rawRow = sqlite
-      .prepare(
-        `SELECT server_details_enc, db_config_enc, apis_config_enc,
+    const rawRow = await rawRowForTest(sqlite, `SELECT server_details_enc, db_config_enc, apis_config_enc,
                 mail_config_enc, github_secrets_enc, notes_enc
-         FROM software WHERE id = ?`,
-      )
-      .get(created.id) as Record<string, string>;
+         FROM software WHERE id = ?`, created.id) as Record<string, string>;
 
     for (const val of Object.values(rawRow)) {
       expect(isEncryptedEnvelope(val)).toBe(true);
@@ -295,9 +292,7 @@ describe("Phase 3: Software Manager, Data Entry Tracker & Manual Password Vault"
 
     // Raw SQLite verification for encrypted notes
     const { sqlite } = getDatabaseHandle();
-    const rawNote = sqlite
-      .prepare("SELECT payload_enc FROM data_entries WHERE id = ?")
-      .get(e1.id) as { payload_enc: string };
+    const rawNote = await rawRowForTest(sqlite, "SELECT payload_enc FROM data_entries WHERE id = ?", e1.id) as { payload_enc: string };
     expect(isEncryptedEnvelope(rawNote.payload_enc)).toBe(true);
     expect(rawNote.payload_enc).not.toContain(secretNote);
 
@@ -363,11 +358,7 @@ describe("Phase 3: Software Manager, Data Entry Tracker & Manual Password Vault"
 
     // Raw SQLite inspection: ZERO plaintext secrets on disk
     const { sqlite } = getDatabaseHandle();
-    const raw = sqlite
-      .prepare(
-        "SELECT username_enc, secret_enc, totp_seed_enc, notes_enc FROM passwords WHERE id = ?",
-      )
-      .get(created.id) as Record<string, string>;
+    const raw = await rawRowForTest(sqlite, "SELECT username_enc, secret_enc, totp_seed_enc, notes_enc FROM passwords WHERE id = ?", created.id) as Record<string, string>;
     for (const col of Object.values(raw)) {
       expect(isEncryptedEnvelope(col)).toBe(true);
     }

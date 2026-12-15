@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { createDatabase, type DatabaseHandle } from "@/db";
+import { createDatabase, type DatabaseHandle } from "./database";
 import {
   customFields,
   dataEntries,

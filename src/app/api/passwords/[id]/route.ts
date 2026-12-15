@@ -65,7 +65,7 @@ export async function PUT(
     return NextResponse.json({ password: updated });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to update password";
+      "Failed to update password";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

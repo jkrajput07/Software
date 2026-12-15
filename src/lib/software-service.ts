@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { and, asc, desc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { atomic, getDb } from "@/db";
 import { customFields, software, type SoftwareRow } from "@/db/schema";
 import { recordAuditEvent } from "./audit";
 import {
@@ -62,8 +62,35 @@ function safeJsonDecrypt<T>(
   }
 }
 
+// List views need presence indicators only. Keep encrypted payloads in the database.
+const listColumns = {
+  id: software.id,
+  name: software.name,
+  version: software.version,
+  hosting: software.hosting,
+  domain: software.domain,
+  techStack: software.techStack,
+  serverIp: software.serverIp,
+  serverOs: software.serverOs,
+  serverSpecs: software.serverSpecs,
+  serverHealthStatus: software.serverHealthStatus,
+  serverHealthNotes: software.serverHealthNotes,
+  buildCommand: software.buildCommand,
+  githubVisibility: software.githubVisibility,
+  githubRepo: software.githubRepo,
+  githubBranch: software.githubBranch,
+  serverDetailsEnc: sql<string | null>`case when nullif(${software.serverDetailsEnc}, '') is not null then '1' end`,
+  dbConfigEnc: sql<string | null>`case when nullif(${software.dbConfigEnc}, '') is not null then '1' end`,
+  apisConfigEnc: sql<string | null>`case when nullif(${software.apisConfigEnc}, '') is not null then '1' end`,
+  mailConfigEnc: sql<string | null>`case when nullif(${software.mailConfigEnc}, '') is not null then '1' end`,
+  githubSecretsEnc: sql<string | null>`case when nullif(${software.githubSecretsEnc}, '') is not null then '1' end`,
+  notesEnc: sql<string | null>`case when nullif(${software.notesEnc}, '') is not null then '1' end`,
+  updatedAt: software.updatedAt,
+  createdAt: software.createdAt,
+};
+
 function toListItemDTO(
-  row: SoftwareRow,
+  row: Pick<SoftwareRow, keyof typeof listColumns>,
   customFieldCount: number,
 ): SoftwareListItemDTO {
   return {
@@ -121,16 +148,17 @@ export async function listSoftware(filters?: {
   const db = getDb();
 
   const [allRows, cfRows] = await Promise.all([
-    db.select().from(software).orderBy(desc(software.updatedAt)),
+    db.select(listColumns).from(software).orderBy(desc(software.updatedAt)),
     db
-      .select({ entityId: customFields.entityId })
+      .select({ entityId: customFields.entityId, total: count() })
       .from(customFields)
-      .where(eq(customFields.entityType, "software")),
+      .where(eq(customFields.entityType, "software"))
+      .groupBy(customFields.entityId),
   ]);
 
   const cfCountMap = new Map<string, number>();
   for (const cf of cfRows) {
-    cfCountMap.set(cf.entityId, (cfCountMap.get(cf.entityId) ?? 0) + 1);
+    cfCountMap.set(cf.entityId, cf.total);
   }
 
   const allMapped = allRows.map((row) =>
@@ -384,14 +412,14 @@ function buildEncryptedSoftwareColumns(
   };
 }
 
-async function syncSoftwareCustomFields(
+function fieldStatements(
   softwareId: string,
   fields: SoftwareCustomFieldInput[],
   dek: Buffer,
   now: number,
-): Promise<void> {
+) {
   const db = getDb();
-  await db
+  const remove = db
     .delete(customFields)
     .where(
       and(
@@ -400,8 +428,7 @@ async function syncSoftwareCustomFields(
       ),
     );
 
-  for (let i = 0; i < fields.length; i++) {
-    const field = fields[i];
+  const rows = fields.map((field, i) => {
     const cfId = field.id && field.id.trim() ? field.id.trim() : crypto.randomUUID();
     const shouldEncrypt = field.isEncrypted || field.fieldType === "secret";
     const { valuePlain, valueEnc } = encryptCustomFieldValue(
@@ -411,20 +438,21 @@ async function syncSoftwareCustomFields(
       cfId,
     );
 
-    await db.insert(customFields).values({
+    return {
       id: cfId,
-      entityType: "software",
+      entityType: "software" as const,
       entityId: softwareId,
       fieldName: field.fieldName.trim(),
-      fieldType: shouldEncrypt ? "secret" : field.fieldType,
+      fieldType: shouldEncrypt ? "secret" as const : field.fieldType,
       isEncrypted: shouldEncrypt,
       valuePlain,
       valueEnc,
       sortOrder: i,
       createdAt: now,
       updatedAt: now,
-    });
-  }
+    };
+  });
+  return rows.length ? [remove, db.insert(customFields).values(rows)] : [remove];
 }
 
 export async function createSoftware(
@@ -436,7 +464,7 @@ export async function createSoftware(
   const now = Date.now();
   const enc = buildEncryptedSoftwareColumns(id, input, dek);
 
-  await db.insert(software).values({
+  const insert = db.insert(software).values({
     id,
     name: input.name.trim(),
     version: input.version.trim() || null,
@@ -462,9 +490,7 @@ export async function createSoftware(
     updatedAt: now,
   });
 
-  if (input.customFields.length > 0) {
-    await syncSoftwareCustomFields(id, input.customFields, dek, now);
-  }
+  await atomic([insert, ...fieldStatements(id, input.customFields, dek, now)]);
 
   await recordAuditEvent("SOFTWARE_CREATED", {
     softwareId: id,
@@ -494,7 +520,7 @@ export async function updateSoftware(
   const now = Date.now();
   const enc = buildEncryptedSoftwareColumns(id, input, dek);
 
-  await db
+  const update = db
     .update(software)
     .set({
       name: input.name.trim(),
@@ -521,7 +547,7 @@ export async function updateSoftware(
     })
     .where(eq(software.id, id));
 
-  await syncSoftwareCustomFields(id, input.customFields, dek, now);
+  await atomic([update.returning({ id: software.id }), ...fieldStatements(id, input.customFields, dek, now)]);
 
   await recordAuditEvent("SOFTWARE_UPDATED", {
     softwareId: id,
@@ -542,15 +568,17 @@ export async function deleteSoftware(id: string): Promise<boolean> {
 
   if (!existing[0]) return false;
 
-  await db
+  await atomic([
+    db
     .delete(customFields)
     .where(
       and(
         eq(customFields.entityType, "software"),
         eq(customFields.entityId, id),
       ),
-    );
-  await db.delete(software).where(eq(software.id, id));
+    ),
+    db.delete(software).where(eq(software.id, id)),
+  ]);
 
   await recordAuditEvent("SOFTWARE_DELETED", {
     softwareId: id,

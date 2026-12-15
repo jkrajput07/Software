@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { and, eq, isNull } from "drizzle-orm";
-import { getDb } from "@/db";
+import { atomic, getDb } from "@/db";
 import {
   recoveryCodes,
   sessions,
@@ -28,16 +28,17 @@ import { generateTotpSetup, verifyTotpCode, type TotpSetupPayload } from "./totp
 import { decryptField, encryptField } from "./vault-helpers";
 import { recordAuditEvent } from "./audit";
 
-export const SESSION_COOKIE_NAME = "opsvault_session";
+export const SESSION_COOKIE_NAME = process.env.NODE_ENV === "production" ? "opsvault_local_session" : "opsvault_session";
 export const ALLOWED_AUTO_LOCK_MINUTES = [5, 15, 30, 60] as const;
 
 const ABSOLUTE_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const PENDING_MFA_TTL_MS = 5 * 60 * 1000; // 5 minutes
-const ACTIVITY_WRITE_THROTTLE_MS = 15 * 1000; // avoid excessive SQLite writes on rapid requests
+const ACTIVITY_WRITE_THROTTLE_MS = 15 * 1000; // avoid excessive writes on rapid requests
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_WINDOW_MS = 60 * 1000; // 1 minute cooldown after 5 consecutive failures
 
 interface DekEntry {
+  expiry?: NodeJS.Timeout;
   dek: Buffer;
 }
 
@@ -68,6 +69,7 @@ function getRateLimitState(): RateLimitState {
 export function clearAllInMemoryKeys(): void {
   const store = getDekStore();
   for (const entry of store.values()) {
+    clearTimeout(entry.expiry);
     zeroBuffer(entry.dek);
   }
   store.clear();
@@ -78,6 +80,7 @@ function storeSessionDek(sessionId: string, dek: Buffer): void {
   const store = getDekStore();
   const existing = store.get(sessionId);
   if (existing) {
+    clearTimeout(existing.expiry);
     zeroBuffer(existing.dek);
   }
   store.set(sessionId, { dek: Buffer.from(dek) });
@@ -87,9 +90,18 @@ function purgeSessionDek(sessionId: string): void {
   const store = getDekStore();
   const existing = store.get(sessionId);
   if (existing) {
+    clearTimeout(existing.expiry);
     zeroBuffer(existing.dek);
     store.delete(sessionId);
   }
+}
+
+function expireKeyAfter(sessionId: string, ms: number) {
+  const entry = getDekStore().get(sessionId);
+  if (!entry) return;
+  clearTimeout(entry.expiry);
+  entry.expiry = setTimeout(() => purgeSessionDek(sessionId), Math.max(1, ms));
+  entry.expiry.unref();
 }
 
 function getSessionDek(sessionId: string): Buffer | null {
@@ -240,6 +252,7 @@ export async function validateSessionByToken(
       .where(eq(sessions.id, session.id));
   }
 
+  expireKeyAfter(session.id, Math.min(session.expiresAt, effectiveLastActivity + idleLimitMs) - now);
   return {
     state: "active",
     context: {
@@ -294,46 +307,49 @@ export async function initVaultSetup(params: {
 
   const db = getDb();
 
-  // Clear any incomplete previous setup attempts
-  await db.delete(recoveryCodes);
-  await db.delete(sessions);
-  await db.delete(vaultConfig);
-
-  await db.insert(vaultConfig).values({
-    id: 1,
-    workspaceName: params.workspaceName.trim() || "OpsVault Control Center",
-    passwordHash: authVerifier,
-    kdfSalt: saltB64,
-    kdfParams: JSON.stringify(DEFAULT_KDF_PARAMS),
-    wrappedDek,
-    totpSecretEnc,
-    totpEnabled: false,
-    totpVerifiedAt: null,
-    lastTotpStep: null,
-    autoLockMinutes: params.autoLockMinutes,
-    setupCompleted: false,
-    createdAt: now,
-    updatedAt: now,
-  });
-
   const sessionId = crypto.randomUUID();
   const sessionToken = generateSessionToken();
-  await db.insert(sessions).values({
-    id: sessionId,
-    tokenHash: sha256Hex(sessionToken),
-    status: "pending_mfa",
-    lastActivityAt: now,
-    expiresAt: now + PENDING_MFA_TTL_MS * 3, // 15 min window during initial setup
-    lockedAt: null,
-    userAgent: params.userAgent ?? null,
-    createdAt: now,
-  });
+  await atomic([
+    // Clear any incomplete previous setup attempts
+    db.delete(recoveryCodes),
+    db.delete(sessions),
+    db.delete(vaultConfig).where(eq(vaultConfig.setupCompleted, false)),
 
+    db.insert(vaultConfig).values({
+      id: 1,
+      workspaceName: params.workspaceName.trim() || "Eagle Eye",
+      passwordHash: authVerifier,
+      kdfSalt: saltB64,
+      kdfParams: JSON.stringify(DEFAULT_KDF_PARAMS),
+      wrappedDek,
+      totpSecretEnc,
+      totpEnabled: false,
+      totpVerifiedAt: null,
+      lastTotpStep: null,
+      autoLockMinutes: params.autoLockMinutes,
+      setupCompleted: false,
+      createdAt: now,
+      updatedAt: now,
+    }),
+
+    db.insert(sessions).values({
+      id: sessionId,
+      tokenHash: sha256Hex(sessionToken),
+      status: "pending_mfa",
+      lastActivityAt: now,
+      expiresAt: now + PENDING_MFA_TTL_MS * 3, // 15 min window during initial setup
+      lockedAt: null,
+      userAgent: params.userAgent ?? null,
+      createdAt: now,
+    }),
+
+  ]);
   storeSessionDek(sessionId, dek);
+  expireKeyAfter(sessionId, PENDING_MFA_TTL_MS * 3);
   zeroBuffer(dek);
 
   await recordAuditEvent("VAULT_SETUP_STARTED", {
-    workspaceName: params.workspaceName.trim() || "OpsVault Control Center",
+    workspaceName: params.workspaceName.trim() || "Eagle Eye",
     autoLockMinutes: params.autoLockMinutes,
   });
 
@@ -400,36 +416,29 @@ export async function completeVaultSetup(params: {
   }
 
   const plainCodes = generateRecoveryCodes(10);
-  await db.delete(recoveryCodes);
-  for (const code of plainCodes) {
-    await db.insert(recoveryCodes).values({
-      id: crypto.randomUUID(),
-      codeHash: hashRecoveryCode(code, vault.kdfSalt),
-      usedAt: null,
-      createdAt: now,
-    });
-  }
-
-  await db
-    .update(vaultConfig)
-    .set({
+  await atomic([
+    db.update(vaultConfig).set({
       totpEnabled: !params.skipTotp,
       totpVerifiedAt: params.skipTotp ? null : now,
       lastTotpStep: matchedStep,
       setupCompleted: true,
       updatedAt: now,
-    })
-    .where(eq(vaultConfig.id, 1));
+    }).where(and(eq(vaultConfig.id, 1), eq(vaultConfig.kdfSalt, vault.kdfSalt),
+      eq(vaultConfig.setupCompleted, false))).returning({ id: vaultConfig.id }),
+    db.delete(recoveryCodes),
+    db.insert(recoveryCodes).values(plainCodes.map(code => ({
+      id: crypto.randomUUID(),
+      codeHash: hashRecoveryCode(code, vault.kdfSalt),
+      usedAt: null,
+      createdAt: now,
+    }))),
+    db.update(sessions).set({
+      status: "active", lastActivityAt: now, expiresAt: now + ABSOLUTE_SESSION_TTL_MS,
+    }).where(and(eq(sessions.id, session.id), eq(sessions.status, "pending_mfa")))
+      .returning({ id: sessions.id }),
+  ]);
 
-  await db
-    .update(sessions)
-    .set({
-      status: "active",
-      lastActivityAt: now,
-      expiresAt: now + ABSOLUTE_SESSION_TTL_MS,
-    })
-    .where(eq(sessions.id, session.id));
-
+  expireKeyAfter(session.id, vault.autoLockMinutes * 60_000);
   await recordAuditEvent("VAULT_INITIALIZED", {
     recoveryCodesIssued: plainCodes.length,
     cipher: "AES-256-GCM",
@@ -517,7 +526,8 @@ export async function loginWithMasterPassword(params: {
 
   storeSessionDek(sessionId, dek);
   zeroBuffer(dek);
-  resetAuthFailures();
+  expireKeyAfter(sessionId, requiresMfa ? PENDING_MFA_TTL_MS : vault.autoLockMinutes * 60_000);
+  if (!requiresMfa) resetAuthFailures();
 
   await recordAuditEvent("LOGIN_PASSWORD_OK", { sessionId });
 
@@ -612,20 +622,18 @@ export async function verifyMfaAndActivate(params: {
       };
     }
 
-    await db
-      .update(vaultConfig)
-      .set({ lastTotpStep: check.matchedStep ?? null, updatedAt: now })
-      .where(eq(vaultConfig.id, 1));
+    await atomic([
+      db.update(vaultConfig).set({ lastTotpStep: check.matchedStep ?? null, updatedAt: now })
+        .where(and(eq(vaultConfig.id, 1), vault.lastTotpStep === null
+          ? isNull(vaultConfig.lastTotpStep) : eq(vaultConfig.lastTotpStep, vault.lastTotpStep)))
+        .returning({ id: vaultConfig.id }),
+      db.update(sessions).set({
+        status: "active", lastActivityAt: now, expiresAt: now + ABSOLUTE_SESSION_TTL_MS,
+      }).where(and(eq(sessions.id, sessionId), eq(sessions.status, "pending_mfa")))
+        .returning({ id: sessions.id }),
+    ]);
 
-    await db
-      .update(sessions)
-      .set({
-        status: "active",
-        lastActivityAt: now,
-        expiresAt: now + ABSOLUTE_SESSION_TTL_MS,
-      })
-      .where(eq(sessions.id, sessionId));
-
+    expireKeyAfter(sessionId, vault.autoLockMinutes * 60_000);
     resetAuthFailures();
     await recordAuditEvent("MFA_VERIFIED", { method: "totp" });
 
@@ -662,20 +670,17 @@ export async function verifyMfaAndActivate(params: {
     };
   }
 
-  await db
-    .update(recoveryCodes)
-    .set({ usedAt: now })
-    .where(eq(recoveryCodes.id, recoveryRow.id));
+  await atomic([
+    db.update(recoveryCodes).set({ usedAt: now })
+      .where(and(eq(recoveryCodes.id, recoveryRow.id), isNull(recoveryCodes.usedAt)))
+      .returning({ id: recoveryCodes.id }),
+    db.update(sessions).set({
+      status: "active", lastActivityAt: now, expiresAt: now + ABSOLUTE_SESSION_TTL_MS,
+    }).where(and(eq(sessions.id, sessionId), eq(sessions.status, "pending_mfa")))
+      .returning({ id: sessions.id }),
+  ]);
 
-  await db
-    .update(sessions)
-    .set({
-      status: "active",
-      lastActivityAt: now,
-      expiresAt: now + ABSOLUTE_SESSION_TTL_MS,
-    })
-    .where(eq(sessions.id, sessionId));
-
+  expireKeyAfter(sessionId, vault.autoLockMinutes * 60_000);
   resetAuthFailures();
   const remainingRecoveryCodes = await countRemainingRecoveryCodes();
   await recordAuditEvent("RECOVERY_CODE_USED", { remainingRecoveryCodes });

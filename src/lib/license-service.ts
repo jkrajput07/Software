@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { desc, eq, like, or } from "drizzle-orm";
+import { desc, eq, ilike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { licenses, type LicenseRow } from "@/db/schema";
 import { decryptField, encryptField } from "./vault-helpers";
@@ -88,9 +88,9 @@ export async function listLicenses(
         .from(licenses)
         .where(
           or(
-            like(licenses.name, `%${options.search.trim()}%`),
-            like(licenses.vendor, `%${options.search.trim()}%`),
-            like(licenses.tags, `%${options.search.trim()}%`),
+            ilike(licenses.name, `%${options.search.trim()}%`),
+            ilike(licenses.vendor, `%${options.search.trim()}%`),
+            ilike(licenses.tags, `%${options.search.trim()}%`),
           ),
         )
         .orderBy(desc(licenses.updatedAt))

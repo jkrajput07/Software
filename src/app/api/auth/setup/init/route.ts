@@ -7,7 +7,7 @@ import {
 } from "@/lib/session";
 
 const setupInitSchema = z.object({
-  workspaceName: z.string().trim().min(2).max(64).default("OpsVault Control Center"),
+  workspaceName: z.string().trim().min(2).max(64).default("Eagle Eye"),
   masterPassword: z
     .string()
     .min(12, "Master password must be at least 12 characters")
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to initialize vault";
+    const message = err instanceof Error && err.message === "Vault is already initialized" ? err.message : "Failed to initialize vault";
     const status = message.includes("already initialized") ? 409 : 500;
     return NextResponse.json({ error: message }, { status });
   }

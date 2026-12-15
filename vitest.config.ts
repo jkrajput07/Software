@@ -3,7 +3,7 @@ import path from "node:path";
 
 export default defineConfig({
   test: {
-    environment: "node",
+    setupFiles: ["./tests/setup.ts"], environment: "node",
     include: ["tests/**/*.test.ts"],
     fileParallelism: false,
   },

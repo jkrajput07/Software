@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { dataEntries, websites, type DataEntryRow } from "@/db/schema";
 import { recordAuditEvent } from "./audit";
@@ -34,8 +34,25 @@ function normalizeStatus(raw: string): DataEntryStatus {
   return "completed";
 }
 
+// List views need presence indicators only. Keep encrypted payloads in the database.
+const listColumns = {
+  websiteId: dataEntries.websiteId,
+  entryCategory: dataEntries.entryCategory,
+  customCategory: dataEntries.customCategory,
+  entryDate: dataEntries.entryDate,
+  createdAt: dataEntries.createdAt,
+  id: dataEntries.id,
+  title: dataEntries.title,
+  websiteName: dataEntries.websiteName,
+  recordCount: dataEntries.recordCount,
+  summary: dataEntries.summary,
+  trackingStatus: dataEntries.trackingStatus,
+  payloadEnc: sql<string | null>`case when nullif(${dataEntries.payloadEnc}, '') is not null then '1' end`,
+  updatedAt: dataEntries.updatedAt,
+};
+
 function toListItemDTO(
-  row: DataEntryRow,
+  row: Pick<DataEntryRow, keyof typeof listColumns>,
   siteMap: Map<string, WebsiteOptionDTO>,
 ): DataEntryListItemDTO {
   const linked = row.websiteId ? siteMap.get(row.websiteId) : undefined;
@@ -85,7 +102,7 @@ export async function listDataEntries(filters?: {
 
   const [entryRows, siteRows] = await Promise.all([
     db
-      .select()
+      .select(listColumns)
       .from(dataEntries)
       .orderBy(desc(dataEntries.entryDate), desc(dataEntries.createdAt)),
     db

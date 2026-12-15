@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ incident: created }, { status: 201 });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to log incident";
+      "Failed to log incident";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

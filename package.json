@@ -1,14 +1,16 @@
 {
-  "name": "opsvault-control-center",
+  "name": "eagle-eye",
   "version": "1.0.0",
   "private": true,
-  "description": "Offline-capable Enterprise Local Operations & Asset Control Center",
+  "description": "Eagle Eye workspace for IT assets, credentials and operations",
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "build": "next build",
-    "start": "next start --hostname 127.0.0.1 --port 3000",
+    "start": "next start --hostname 127.0.0.1 --port 3100",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:pg": "node --env-file=.env.local scripts/test-postgres.mjs",
+    "local": "node --env-file=.env.local scripts/local.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts"
   },

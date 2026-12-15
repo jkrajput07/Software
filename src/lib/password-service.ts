@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { passwords, software, websites, type PasswordRow } from "@/db/schema";
 import { recordAuditEvent } from "./audit";
@@ -20,8 +20,25 @@ function normalizeCategory(raw: string): PasswordCategory {
   return "other";
 }
 
+// List views need presence indicators only. Keep encrypted payloads in the database.
+const listColumns = {
+  category: passwords.category,
+  id: passwords.id,
+  title: passwords.title,
+  url: passwords.url,
+  favorite: passwords.favorite,
+  usernameEnc: sql<string | null>`case when nullif(${passwords.usernameEnc}, '') is not null then '1' end`,
+  totpSeedEnc: sql<string | null>`case when nullif(${passwords.totpSeedEnc}, '') is not null then '1' end`,
+  notesEnc: sql<string | null>`case when nullif(${passwords.notesEnc}, '') is not null then '1' end`,
+  websiteId: passwords.websiteId,
+  softwareId: passwords.softwareId,
+  lastRotatedAt: passwords.lastRotatedAt,
+  createdAt: passwords.createdAt,
+  updatedAt: passwords.updatedAt,
+};
+
 function toListItemDTO(
-  row: PasswordRow,
+  row: Pick<PasswordRow, keyof typeof listColumns>,
   siteMap: Map<string, string>,
   swMap: Map<string, string>,
 ): PasswordListItemDTO {
@@ -66,7 +83,7 @@ export async function listPasswords(filters?: {
 
   const [pwRows, siteRows, swRows] = await Promise.all([
     db
-      .select()
+      .select(listColumns)
       .from(passwords)
       .orderBy(desc(passwords.favorite), desc(passwords.updatedAt)),
     db

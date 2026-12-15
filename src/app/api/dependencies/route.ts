@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ dependency: created }, { status: 201 });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to save dependency";
+      "Failed to save dependency";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

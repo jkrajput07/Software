@@ -92,15 +92,19 @@ export async function analyzePasswordVaultHealth(
   now = Date.now(),
 ): Promise<PasswordHealthReport> {
   const db = getDb();
-  const rows = await db.select().from(passwords);
+  const rows = await db.select({
+    id: passwords.id, title: passwords.title, category: passwords.category,
+    secretEnc: passwords.secretEnc, lastRotatedAt: passwords.lastRotatedAt,
+    createdAt: passwords.createdAt, updatedAt: passwords.updatedAt,
+  }).from(passwords);
 
   const hashCounts = new Map<string, number>();
-  const decrypted = rows.map((row) => {
+  const evaluated = rows.map((row) => {
     const plain =
       decryptField(row.secretEnc, dek, "passwords", row.id, "secretEnc") ?? "";
     const digest = crypto.createHash("sha256").update(plain).digest("hex");
     hashCounts.set(digest, (hashCounts.get(digest) ?? 0) + 1);
-    return { row, plain, digest };
+    return { row, strength: evaluatePasswordStrength(plain), digest };
   });
 
   let weakCount = 0;
@@ -111,8 +115,7 @@ export async function analyzePasswordVaultHealth(
   let rotationOverdue180Count = 0;
   let scoreSum = 0;
 
-  const items: PasswordHealthItem[] = decrypted.map(({ row, plain, digest }) => {
-    const strength = evaluatePasswordStrength(plain);
+  const items: PasswordHealthItem[] = evaluated.map(({ row, strength, digest }) => {
     const isDuplicate = (hashCounts.get(digest) ?? 0) > 1;
     const baseline = row.lastRotatedAt ?? row.updatedAt ?? row.createdAt;
     const ageDays = Math.max(0, Math.floor((now - baseline) / (1000 * 60 * 60 * 24)));

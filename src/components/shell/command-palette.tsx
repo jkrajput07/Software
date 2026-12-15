@@ -74,7 +74,8 @@ export function CommandPalette({
       setQuery("");
       setSearchResults([]);
       setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 20);
+      const timer = setTimeout(() => inputRef.current?.focus(), 20);
+      return () => clearTimeout(timer);
     }
   }, [open]);
 
@@ -87,11 +88,11 @@ export function CommandPalette({
       return;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
     setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
         if (!res.ok) {
           if (res.status === 401) {
             router.push("/login?reason=locked");
@@ -99,18 +100,18 @@ export function CommandPalette({
           return;
         }
         const data = await res.json();
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setSearchResults(data.results || []);
         }
       } catch {
         // ignore transient errors
       } finally {
-        if (!cancelled) setSearching(false);
+        if (!controller.signal.aborted) setSearching(false);
       }
     }, 150);
 
     return () => {
-      cancelled = true;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [query, open, router]);
@@ -244,7 +245,7 @@ export function CommandPalette({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-white/15 dark:bg-[#111113]"
+        className="w-full max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs shadow-2xl dark:border-white/15 dark:bg-[#111113]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
