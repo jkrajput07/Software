@@ -19,7 +19,6 @@ RUN apt-get update \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
-ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV VAULT_PYTHON=/usr/bin/python3
 ENV OPSVAULT_HTTPS=true
@@ -27,6 +26,7 @@ ENV PORT=3100
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm install --no-save tsx typescript
+ENV NODE_ENV=production
 
 COPY --from=builder --chown=node:node /app/.next-prod ./.next-prod
 COPY --from=builder --chown=node:node /app/public ./public
