@@ -35,7 +35,7 @@ export function Topbar({
   const isLowTime = remainingSeconds <= 60;
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-4 border-b border-zinc-200 bg-white/80 px-2 sm:px-5 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#09090B]/80">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-4 border-b border-slate-200/80 bg-white/85 px-3 sm:px-6 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0b101b]/85">
       {/* Left: Active Module Breadcrumb */}
       <div className="flex min-w-0 items-center gap-2">
         <h1 className="truncate text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">

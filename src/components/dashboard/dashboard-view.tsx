@@ -23,6 +23,7 @@ import type { AuditLogRow } from "@/db/schema";
 import type { ExpirySummary } from "@/lib/expiry";
 import type { HealthPingResult } from "@/lib/health-ping";
 import type { PasswordHealthReport } from "@/lib/password-health";
+import { DashboardCharts } from "./dashboard-charts";
 
 interface DashboardViewProps {
   workspaceName: string;
@@ -345,9 +346,39 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      {workspaceCaption(workspaceName) && (
-        <h2 className="break-words text-xl font-semibold tracking-tight">{workspaceCaption(workspaceName)}</h2>
-      )}
+      {/* Executive Header Banner */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-slate-800/80 dark:bg-[#0f1623]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="break-words text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+              {workspaceCaption(workspaceName) || "Operations Control Center"}
+            </h2>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              AES-256-GCM • {security.totpEnabled ? "MFA Active" : "MFA Off"}
+            </span>
+          </div>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            Real-time overview of infrastructure assets, encrypted credentials, renewals, and security posture.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Link
+            href="/websites"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Globe className="h-3.5 w-3.5 text-indigo-500" />
+            Websites
+          </Link>
+          <Link
+            href="/passwords"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-500"
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            Password Vault
+          </Link>
+        </div>
+      </div>
 
       {/* KPI Summary Cards */}
       <section aria-label="KPI Summary">
@@ -359,7 +390,7 @@ export function DashboardView({
                 key={card.title}
                 href={card.href}
                 data-testid={`kpi-card-${card.title.toLowerCase().replace(/\s+/g, "-")}`}
-                className="group relative flex flex-col justify-between rounded-xl border border-zinc-200 bg-white shadow-xs p-5 transition hover:border-zinc-300 hover:shadow-sm dark:border-white/[0.08] dark:bg-[#111113] dark:hover:border-white/20 dark:hover:bg-[#151518]"
+                className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-500/40 hover:shadow-md dark:border-slate-800/80 dark:bg-[#0f1623] dark:hover:border-indigo-500/40 dark:hover:bg-[#131c2e]"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition group-hover:border-indigo-500/40 group-hover:bg-indigo-500/10 group-hover:text-indigo-600 dark:border-white/10 dark:bg-[#09090B] dark:text-zinc-300 dark:group-hover:text-indigo-400">
@@ -398,6 +429,17 @@ export function DashboardView({
           })}
         </div>
       </section>
+
+      {/* Analytics & Visual Graphs */}
+      <DashboardCharts
+        kpis={kpis}
+        websiteBreakdown={websiteBreakdown}
+        softwareBreakdown={softwareBreakdown}
+        expirySummary={expirySummary}
+        licenseSummary={licenseSummary}
+        security={security}
+        passwordScore={pwHealth ? pwHealth.overallScore : null}
+      />
 
       {/* Phase B: Live Health Ping, Password Health & Dependency Map */}
       <section aria-label="IT Operations Controls" className="grid grid-cols-1 gap-4 lg:grid-cols-3">

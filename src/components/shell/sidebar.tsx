@@ -31,8 +31,8 @@ export function Sidebar({
     <aside
       data-collapsed={collapsed ? "true" : "false"}
       className={cn(
-        "relative flex h-screen shrink-0 flex-col border-r border-zinc-200 bg-white transition-[width] duration-200 ease-out dark:border-white/[0.08] dark:bg-[#0D0D0F]",
-        collapsed ? "w-[64px]" : "w-[228px]",
+        "relative flex h-screen shrink-0 flex-col border-r border-slate-200/80 bg-white transition-[width] duration-200 ease-out dark:border-slate-800/80 dark:bg-[#0d121d]",
+        collapsed ? "w-[64px]" : "w-[236px]",
       )}
     >
       {/* Workspace Brand */}
