@@ -91,10 +91,12 @@ def execute(db, req):
         raise ValueError("Unknown command")
 
 
-if os.environ.get("PGHOST") != "127.0.0.1" or not os.environ.get("PGDATABASE"):
-    sys.exit("Local PostgreSQL configuration required")
-with psycopg.connect(autocommit=True, connect_timeout=5,
-                     options="-c statement_timeout=30000 -c lock_timeout=5000") as conn:
+conninfo = os.environ.get("DATABASE_URL")
+if not conninfo and (not os.environ.get("PGHOST") or not os.environ.get("PGDATABASE")):
+    sys.exit("PostgreSQL configuration required (set DATABASE_URL or PGHOST/PGDATABASE)")
+with psycopg.connect(conninfo or "", autocommit=True, connect_timeout=10) as conn:
+    conn.execute("SET statement_timeout = 30000")
+    conn.execute("SET lock_timeout = 5000")
     if os.getenv("VAULT_PG_TEST") == "1":
         if conn.info.dbname != "opsvault_test":
             sys.exit("Test database required")

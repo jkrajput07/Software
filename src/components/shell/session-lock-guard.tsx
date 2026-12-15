@@ -10,12 +10,13 @@ interface SessionLockGuardProps {
   onRemainingSecondsChange: (seconds: number) => void;
 }
 
-const LAST_ACTIVITY_KEY = "opsvault_last_activity_at";
+const SESSION_EXPIRES_AT_KEY = "opsvault_session_expires_at";
+const SESSION_DURATION_MS_KEY = "opsvault_session_duration_ms";
 const SESSION_LOCKED_KEY = "opsvault_session_locked_at";
 
-function readSharedLastActivity(fallback: number): number {
+function readNumberStorage(key: string): number | null {
   try {
-    const raw = window.localStorage.getItem(LAST_ACTIVITY_KEY);
+    const raw = window.localStorage.getItem(key);
     const parsed = raw ? Number(raw) : NaN;
     if (Number.isFinite(parsed) && parsed > 0) {
       return parsed;
@@ -23,12 +24,12 @@ function readSharedLastActivity(fallback: number): number {
   } catch {
     // ignore storage errors
   }
-  return fallback;
+  return null;
 }
 
-function writeSharedLastActivity(ts: number): void {
+function writeNumberStorage(key: string, value: number): void {
   try {
-    window.localStorage.setItem(LAST_ACTIVITY_KEY, String(ts));
+    window.localStorage.setItem(key, String(value));
   } catch {
     // ignore storage errors
   }
@@ -41,30 +42,23 @@ export function SessionLockGuard({
   const router = useRouter();
   const timeoutMs = autoLockMinutes * 60 * 1000;
 
-  const lastActivityRef = useRef<number>(Date.now());
+  const expiresAtRef = useRef<number>(Date.now() + timeoutMs);
   const lastHeartbeatRef = useRef<number>(Date.now());
   const lockingRef = useRef<boolean>(false);
 
   const [warningSeconds, setWarningSeconds] = useState<number | null>(null);
 
-  const syncFromSharedActivity = useCallback((): number => {
-    const shared = readSharedLastActivity(lastActivityRef.current);
-    if (shared > lastActivityRef.current) {
-      lastActivityRef.current = shared;
-    }
-    return lastActivityRef.current;
-  }, []);
-
   const triggerAutoLock = useCallback(async () => {
     if (lockingRef.current) return;
-    // Re-check shared activity across all tabs before locking
-    const latestActivity = syncFromSharedActivity();
-    if (Date.now() - latestActivity < timeoutMs) {
+    const sharedExpiresAt = readNumberStorage(SESSION_EXPIRES_AT_KEY);
+    if (sharedExpiresAt && sharedExpiresAt > Date.now()) {
+      expiresAtRef.current = sharedExpiresAt;
       setWarningSeconds(null);
       return;
     }
     lockingRef.current = true;
     try {
+      window.localStorage.removeItem(SESSION_EXPIRES_AT_KEY);
       window.localStorage.setItem(SESSION_LOCKED_KEY, String(Date.now()));
     } catch {
       // ignore
@@ -80,7 +74,7 @@ export function SessionLockGuard({
     }
     router.push("/login?reason=locked");
     router.refresh();
-  }, [router, syncFromSharedActivity, timeoutMs]);
+  }, [router]);
 
   const sendHeartbeat = useCallback(async () => {
     if (lockingRef.current) return;
@@ -89,6 +83,11 @@ export function SessionLockGuard({
       const res = await fetch("/api/auth/heartbeat", { method: "POST" });
       if (res.status === 401) {
         lockingRef.current = true;
+        try {
+          window.localStorage.removeItem(SESSION_EXPIRES_AT_KEY);
+        } catch {
+          // ignore
+        }
         router.push("/login?reason=locked");
         router.refresh();
       }
@@ -97,54 +96,48 @@ export function SessionLockGuard({
     }
   }, [router]);
 
-  const recordActivity = useCallback(() => {
+  const extendSession = useCallback(() => {
     const now = Date.now();
-    const latestActivity = syncFromSharedActivity();
-    if (now - latestActivity >= timeoutMs) {
-      void triggerAutoLock();
-      return;
-    }
-    lastActivityRef.current = now;
-    writeSharedLastActivity(now);
+    const nextExpiresAt = now + timeoutMs;
+    expiresAtRef.current = nextExpiresAt;
+    writeNumberStorage(SESSION_EXPIRES_AT_KEY, nextExpiresAt);
+    writeNumberStorage(SESSION_DURATION_MS_KEY, timeoutMs);
     setWarningSeconds(null);
-
-    if (now - lastHeartbeatRef.current >= 30_000) {
-      void sendHeartbeat();
-    }
-  }, [sendHeartbeat, syncFromSharedActivity, timeoutMs, triggerAutoLock]);
+    onRemainingSecondsChange(Math.ceil(timeoutMs / 1000));
+    void sendHeartbeat();
+  }, [onRemainingSecondsChange, sendHeartbeat, timeoutMs]);
 
   useEffect(() => {
     const now = Date.now();
-    const shared = readSharedLastActivity(now);
-    const effective = now - shared < timeoutMs ? shared : now;
-    lastActivityRef.current = effective;
-    writeSharedLastActivity(effective);
-    const remainingSec = Math.ceil(Math.max(0, timeoutMs - (now - effective)) / 1000);
-    onRemainingSecondsChange(remainingSec);
+    const storedExpiresAt = readNumberStorage(SESSION_EXPIRES_AT_KEY);
+    const storedDurationMs = readNumberStorage(SESSION_DURATION_MS_KEY);
+
+    let effectiveExpiresAt: number;
+    if (
+      storedExpiresAt &&
+      storedExpiresAt > now &&
+      storedDurationMs === timeoutMs
+    ) {
+      effectiveExpiresAt = storedExpiresAt;
+    } else {
+      effectiveExpiresAt = now + timeoutMs;
+      writeNumberStorage(SESSION_EXPIRES_AT_KEY, effectiveExpiresAt);
+      writeNumberStorage(SESSION_DURATION_MS_KEY, timeoutMs);
+    }
+
+    expiresAtRef.current = effectiveExpiresAt;
+    onRemainingSecondsChange(Math.ceil(Math.max(0, effectiveExpiresAt - now) / 1000));
   }, [timeoutMs, onRemainingSecondsChange]);
 
   useEffect(() => {
-    const events: (keyof WindowEventMap)[] = [
-      "pointermove",
-      "pointerdown",
-      "keydown",
-      "scroll",
-    ];
-    let throttleTimer: number | null = null;
-    const onUserActivity = () => {
-      if (throttleTimer !== null) return;
-      recordActivity();
-      throttleTimer = window.setTimeout(() => {
-        throttleTimer = null;
-      }, 1500);
-    };
-
     const onStorage = (event: StorageEvent) => {
-      if (event.key === LAST_ACTIVITY_KEY && event.newValue) {
+      if (event.key === SESSION_EXPIRES_AT_KEY && event.newValue) {
         const ts = Number(event.newValue);
-        if (Number.isFinite(ts) && ts > lastActivityRef.current) {
-          lastActivityRef.current = ts;
-          setWarningSeconds(null);
+        if (Number.isFinite(ts) && ts > 0) {
+          expiresAtRef.current = ts;
+          const remainingSec = Math.ceil(Math.max(0, ts - Date.now()) / 1000);
+          onRemainingSecondsChange(remainingSec);
+          if (remainingSec > 60) setWarningSeconds(null);
         }
       } else if (event.key === SESSION_LOCKED_KEY && event.newValue && !lockingRef.current) {
         lockingRef.current = true;
@@ -155,49 +148,48 @@ export function SessionLockGuard({
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        const latest = syncFromSharedActivity();
-        const remainingMs = Math.max(0, timeoutMs - (Date.now() - latest));
-        onRemainingSecondsChange(Math.ceil(remainingMs / 1000));
-        if (remainingMs > 0) {
-          setWarningSeconds(remainingMs <= 60_000 ? Math.ceil(remainingMs / 1000) : null);
+        const shared = readNumberStorage(SESSION_EXPIRES_AT_KEY);
+        if (shared) expiresAtRef.current = shared;
+        const remainingMs = Math.max(0, expiresAtRef.current - Date.now());
+        const remainingSec = Math.ceil(remainingMs / 1000);
+        onRemainingSecondsChange(remainingSec);
+        if (remainingSec <= 0) {
+          void triggerAutoLock();
+        } else {
+          setWarningSeconds(remainingSec <= 60 ? remainingSec : null);
         }
       }
     };
 
-    for (const ev of events) {
-      window.addEventListener(ev, onUserActivity, { passive: true, capture: true });
-    }
     window.addEventListener("storage", onStorage);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     const tick = window.setInterval(() => {
-      const latest = syncFromSharedActivity();
-      const elapsed = Date.now() - latest;
-      const remainingMs = Math.max(0, timeoutMs - elapsed);
+      const now = Date.now();
+      const remainingMs = Math.max(0, expiresAtRef.current - now);
       const remainingSec = Math.ceil(remainingMs / 1000);
       onRemainingSecondsChange(remainingSec);
 
       if (remainingSec <= 0) {
         void triggerAutoLock();
-      } else if (remainingSec <= 60) {
-        setWarningSeconds(remainingSec);
       } else {
-        setWarningSeconds(null);
+        if (now - lastHeartbeatRef.current >= 60_000) {
+          void sendHeartbeat();
+        }
+        if (remainingSec <= 60) {
+          setWarningSeconds(remainingSec);
+        } else {
+          setWarningSeconds(null);
+        }
       }
     }, 1000);
 
     return () => {
-      for (const ev of events) {
-        window.removeEventListener(ev, onUserActivity, true);
-      }
       window.removeEventListener("storage", onStorage);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.clearInterval(tick);
-      if (throttleTimer !== null) {
-        window.clearTimeout(throttleTimer);
-      }
     };
-  }, [timeoutMs, recordActivity, onRemainingSecondsChange, triggerAutoLock, syncFromSharedActivity, router]);
+  }, [onRemainingSecondsChange, triggerAutoLock, sendHeartbeat, router]);
 
   if (warningSeconds === null) return null;
 
@@ -218,11 +210,11 @@ export function SessionLockGuard({
       <button
         type="button"
         onClick={() => {
-          recordActivity();
+          extendSession();
         }}
         className="rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
       >
-        Stay Active
+        Extend Session
       </button>
       <button
         type="button"

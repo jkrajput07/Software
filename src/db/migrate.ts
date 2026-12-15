@@ -1,7 +1,10 @@
+import { existsSync } from "node:fs";
 import { readLegacySnapshot } from "./legacy";
 import { request } from "./postgres";
 async function main() {
-  process.loadEnvFile(".env.local");
+  if (existsSync(".env.local")) {
+    process.loadEnvFile(".env.local");
+  }
   const file = process.argv[2];
   if (!file) {
     await request("migrate");

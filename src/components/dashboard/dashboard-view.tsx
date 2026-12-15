@@ -106,6 +106,61 @@ export function DashboardView({
   const [savingTimeout, setSavingTimeout] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
+  const [showChangePw, setShowChangePw] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [changingPw, setChangingPw] = useState(false);
+  const [pwChangeError, setPwChangeError] = useState<string | null>(null);
+  const [pwChangeSuccess, setPwChangeSuccess] = useState<string | null>(null);
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwChangeError(null);
+    setPwChangeSuccess(null);
+
+    if (newPassword.length < 10) {
+      setPwChangeError("New Master Password must be at least 10 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwChangeError("New password and confirmation do not match.");
+      return;
+    }
+    if (!/^\d{6}$/.test(totpCode.trim())) {
+      setPwChangeError("Enter a valid 6-digit 2FA authenticator code.");
+      return;
+    }
+
+    setChangingPw(true);
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          totpCode: totpCode.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPwChangeError(data.error || "Failed to change Master Password.");
+      } else {
+        setPwChangeSuccess("Master Password updated successfully (2FA verified).");
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        setTotpCode("");
+      }
+    } catch {
+      setPwChangeError("Network error while updating Master Password.");
+    } finally {
+      setChangingPw(false);
+    }
+  }
+
   // Phase B: On-demand Live Health Ping & Password Health
   const [pinging, setPinging] = useState(false);
   const [pingSummary, setPingSummary] = useState<{
@@ -653,6 +708,84 @@ export function DashboardView({
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/[0.08] dark:bg-[#09090B]">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                <KeyRound className="h-3.5 w-3.5 text-zinc-400" />
+                Master Password (2FA required)
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowChangePw((prev) => !prev);
+                  setPwChangeError(null);
+                  setPwChangeSuccess(null);
+                }}
+                className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:hover:bg-white/5"
+              >
+                {showChangePw ? "Close" : "Change Password"}
+              </button>
+            </div>
+
+            {showChangePw && (
+              <form onSubmit={handleChangePassword} className="mt-3 space-y-2.5">
+                <input
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Current Master Password"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={10}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New Master Password (min 10 chars)"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={10}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm New Master Password"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="6-digit 2FA Authenticator Code"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs tracking-widest text-zinc-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+                />
+                {pwChangeError && (
+                  <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                    {pwChangeError}
+                  </p>
+                )}
+                {pwChangeSuccess && (
+                  <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    {pwChangeSuccess}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={changingPw}
+                  className="w-full rounded-lg bg-indigo-600 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+                >
+                  {changingPw ? "Verifying 2FA & Updating..." : "Update Master Password"}
+                </button>
+              </form>
+            )}
           </div>
         </section>
 

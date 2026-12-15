@@ -1,0 +1,38 @@
+FROM node:22-slim AS builder
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM node:22-slim AS runner
+
+WORKDIR /app
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 python3-pip ca-certificates \
+  && pip3 install --no-cache-dir --break-system-packages "psycopg[binary]" \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV VAULT_PYTHON=/usr/bin/python3
+ENV OPSVAULT_HTTPS=true
+ENV PORT=3100
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm install --no-save tsx
+
+COPY --from=builder /app/.next-prod ./.next-prod
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/next.config.ts ./next.config.ts
+COPY --from=builder /app/src/db ./src/db
+
+EXPOSE 3100
+
+CMD ["sh", "-c", "npx tsx src/db/migrate.ts && npx next start -H 0.0.0.0 -p ${PORT:-3100}"]

@@ -1,0 +1,8 @@
+node_modules
+.next
+.next-prod
+.git
+.pytest_cache
+data
+.env.local
+*.log

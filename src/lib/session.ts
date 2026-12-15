@@ -771,6 +771,146 @@ export async function updateVaultSettings(params: {
   return updated;
 }
 
+export async function changeMasterPassword(params: {
+  currentPassword: string;
+  newPassword: string;
+  totpCode: string;
+  nowMs?: number;
+}): Promise<{ ok: true } | { ok: false; error: string; status: number }> {
+  const rateCheck = checkRateLimit();
+  if (rateCheck.blocked) {
+    return {
+      ok: false,
+      error: `Too many failed attempts. Try again in ${rateCheck.retryAfterSec ?? 60}s.`,
+      status: 429,
+    };
+  }
+
+  if (params.newPassword.length < 10) {
+    return {
+      ok: false,
+      error: "New Master Password must be at least 10 characters.",
+      status: 400,
+    };
+  }
+
+  const vault = await getVaultConfig();
+  if (!vault || !vault.setupCompleted) {
+    return { ok: false, error: "Vault is not initialized.", status: 400 };
+  }
+  if (!vault.totpEnabled) {
+    return {
+      ok: false,
+      error: "2FA must be enabled to change the Master Password.",
+      status: 400,
+    };
+  }
+
+  const kdfParams = parseKdfParams(vault.kdfParams);
+  const verified = verifyMasterPassword(
+    params.currentPassword,
+    vault.kdfSalt,
+    vault.passwordHash,
+    kdfParams,
+  );
+  if (!verified.valid || !verified.kek) {
+    recordAuthFailure();
+    await recordAuditEvent("LOGIN_FAILED", { reason: "password_change_invalid_current" });
+    return { ok: false, error: "Current Master Password is incorrect.", status: 401 };
+  }
+
+  let dek: Buffer;
+  try {
+    dek = unwrapDek(vault.wrappedDek, verified.kek);
+  } catch {
+    recordAuthFailure();
+    return { ok: false, error: "Failed to unwrap vault encryption key.", status: 500 };
+  } finally {
+    zeroBuffer(verified.kek);
+  }
+
+  const now = params.nowMs ?? Date.now();
+  try {
+    const secretBase32 = decryptField(
+      vault.totpSecretEnc,
+      dek,
+      "vault_config",
+      1,
+      "totpSecretEnc",
+    );
+    if (!secretBase32) {
+      return { ok: false, error: "2FA secret could not be verified.", status: 500 };
+    }
+
+    const totpCheck = verifyTotpCode(
+      secretBase32,
+      params.totpCode,
+      vault.lastTotpStep,
+      now,
+    );
+    if (!totpCheck.valid) {
+      recordAuthFailure();
+      await recordAuditEvent("MFA_FAILED", {
+        method: "totp",
+        context: "password_change",
+        replayed: Boolean(totpCheck.replayed),
+      });
+      return {
+        ok: false,
+        error: totpCheck.replayed
+          ? "That 2FA code was already used. Wait for the next 30-second code."
+          : "Invalid 6-digit 2FA authenticator code.",
+        status: 401,
+      };
+    }
+
+    const newSalt = generateSalt();
+    const saltB64 = newSalt.toString("base64");
+    const newMasterKey = deriveMasterKey(params.newPassword, newSalt, DEFAULT_KDF_PARAMS);
+    const { authVerifier, kek: newKek } = deriveSubkeys(newMasterKey);
+    let newWrappedDek: string;
+    try {
+      newWrappedDek = wrapDek(dek, newKek);
+    } finally {
+      zeroBuffer(newMasterKey);
+      zeroBuffer(newKek);
+    }
+
+    const db = getDb();
+    await atomic([
+      db
+        .update(vaultConfig)
+        .set({
+          passwordHash: authVerifier,
+          kdfSalt: saltB64,
+          kdfParams: JSON.stringify(DEFAULT_KDF_PARAMS),
+          wrappedDek: newWrappedDek,
+          totpEnabled: true,
+          lastTotpStep: totpCheck.matchedStep ?? null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(vaultConfig.id, 1),
+            vault.lastTotpStep === null
+              ? isNull(vaultConfig.lastTotpStep)
+              : eq(vaultConfig.lastTotpStep, vault.lastTotpStep),
+          ),
+        )
+        .returning({ id: vaultConfig.id }),
+    ]);
+
+    resetAuthFailures();
+    await recordAuditEvent("SETTINGS_UPDATED", {
+      action: "master_password_changed",
+      mfaVerified: true,
+    });
+    return { ok: true };
+  } finally {
+    zeroBuffer(dek);
+  }
+}
+
 // Next.js Request Cookie Helpers
 
 export async function getSessionCookieToken(): Promise<string | undefined> {
