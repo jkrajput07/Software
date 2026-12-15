@@ -10,6 +10,30 @@ interface SessionLockGuardProps {
   onRemainingSecondsChange: (seconds: number) => void;
 }
 
+const LAST_ACTIVITY_KEY = "opsvault_last_activity_at";
+const SESSION_LOCKED_KEY = "opsvault_session_locked_at";
+
+function readSharedLastActivity(fallback: number): number {
+  try {
+    const raw = window.localStorage.getItem(LAST_ACTIVITY_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return fallback;
+}
+
+function writeSharedLastActivity(ts: number): void {
+  try {
+    window.localStorage.setItem(LAST_ACTIVITY_KEY, String(ts));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function SessionLockGuard({
   autoLockMinutes,
   onRemainingSecondsChange,
@@ -23,9 +47,28 @@ export function SessionLockGuard({
 
   const [warningSeconds, setWarningSeconds] = useState<number | null>(null);
 
+  const syncFromSharedActivity = useCallback((): number => {
+    const shared = readSharedLastActivity(lastActivityRef.current);
+    if (shared > lastActivityRef.current) {
+      lastActivityRef.current = shared;
+    }
+    return lastActivityRef.current;
+  }, []);
+
   const triggerAutoLock = useCallback(async () => {
     if (lockingRef.current) return;
+    // Re-check shared activity across all tabs before locking
+    const latestActivity = syncFromSharedActivity();
+    if (Date.now() - latestActivity < timeoutMs) {
+      setWarningSeconds(null);
+      return;
+    }
     lockingRef.current = true;
+    try {
+      window.localStorage.setItem(SESSION_LOCKED_KEY, String(Date.now()));
+    } catch {
+      // ignore
+    }
     try {
       await fetch("/api/auth/lock", {
         method: "POST",
@@ -37,7 +80,7 @@ export function SessionLockGuard({
     }
     router.push("/login?reason=locked");
     router.refresh();
-  }, [router]);
+  }, [router, syncFromSharedActivity, timeoutMs]);
 
   const sendHeartbeat = useCallback(async () => {
     if (lockingRef.current) return;
@@ -56,21 +99,28 @@ export function SessionLockGuard({
 
   const recordActivity = useCallback(() => {
     const now = Date.now();
-    if (now - lastActivityRef.current >= timeoutMs) {
+    const latestActivity = syncFromSharedActivity();
+    if (now - latestActivity >= timeoutMs) {
       void triggerAutoLock();
       return;
     }
     lastActivityRef.current = now;
+    writeSharedLastActivity(now);
     setWarningSeconds(null);
 
     if (now - lastHeartbeatRef.current >= 30_000) {
       void sendHeartbeat();
     }
-  }, [sendHeartbeat, timeoutMs, triggerAutoLock]);
+  }, [sendHeartbeat, syncFromSharedActivity, timeoutMs, triggerAutoLock]);
 
   useEffect(() => {
-    lastActivityRef.current = Date.now();
-    onRemainingSecondsChange(Math.ceil(timeoutMs / 1000));
+    const now = Date.now();
+    const shared = readSharedLastActivity(now);
+    const effective = now - shared < timeoutMs ? shared : now;
+    lastActivityRef.current = effective;
+    writeSharedLastActivity(effective);
+    const remainingSec = Math.ceil(Math.max(0, timeoutMs - (now - effective)) / 1000);
+    onRemainingSecondsChange(remainingSec);
   }, [timeoutMs, onRemainingSecondsChange]);
 
   useEffect(() => {
@@ -89,12 +139,40 @@ export function SessionLockGuard({
       }, 1500);
     };
 
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === LAST_ACTIVITY_KEY && event.newValue) {
+        const ts = Number(event.newValue);
+        if (Number.isFinite(ts) && ts > lastActivityRef.current) {
+          lastActivityRef.current = ts;
+          setWarningSeconds(null);
+        }
+      } else if (event.key === SESSION_LOCKED_KEY && event.newValue && !lockingRef.current) {
+        lockingRef.current = true;
+        router.push("/login?reason=locked");
+        router.refresh();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        const latest = syncFromSharedActivity();
+        const remainingMs = Math.max(0, timeoutMs - (Date.now() - latest));
+        onRemainingSecondsChange(Math.ceil(remainingMs / 1000));
+        if (remainingMs > 0) {
+          setWarningSeconds(remainingMs <= 60_000 ? Math.ceil(remainingMs / 1000) : null);
+        }
+      }
+    };
+
     for (const ev of events) {
       window.addEventListener(ev, onUserActivity, { passive: true, capture: true });
     }
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     const tick = window.setInterval(() => {
-      const elapsed = Date.now() - lastActivityRef.current;
+      const latest = syncFromSharedActivity();
+      const elapsed = Date.now() - latest;
       const remainingMs = Math.max(0, timeoutMs - elapsed);
       const remainingSec = Math.ceil(remainingMs / 1000);
       onRemainingSecondsChange(remainingSec);
@@ -112,12 +190,14 @@ export function SessionLockGuard({
       for (const ev of events) {
         window.removeEventListener(ev, onUserActivity, true);
       }
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.clearInterval(tick);
       if (throttleTimer !== null) {
         window.clearTimeout(throttleTimer);
       }
     };
-  }, [timeoutMs, recordActivity, onRemainingSecondsChange, triggerAutoLock]);
+  }, [timeoutMs, recordActivity, onRemainingSecondsChange, triggerAutoLock, syncFromSharedActivity, router]);
 
   if (warningSeconds === null) return null;
 
