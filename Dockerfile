@@ -26,7 +26,7 @@ ENV OPSVAULT_HTTPS=true
 ENV PORT=3100
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm install --no-save tsx
+RUN npm ci --omit=dev && npm install --no-save tsx typescript
 
 COPY --from=builder --chown=node:node /app/.next-prod ./.next-prod
 COPY --from=builder --chown=node:node /app/public ./public
@@ -36,4 +36,4 @@ COPY --from=builder --chown=node:node /app/src/db ./src/db
 USER node
 EXPOSE 3100
 
-CMD ["sh", "-c", "npx tsx src/db/migrate.ts && npx next start -H 0.0.0.0 -p ${PORT:-3100}"]
+CMD ["sh", "-c", "./node_modules/.bin/tsx src/db/migrate.ts && ./node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-3100}"]
