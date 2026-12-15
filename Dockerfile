@@ -7,6 +7,7 @@ RUN npm ci
 
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV OPSVAULT_HTTPS=true
 RUN npm run build
 
 FROM node:22-slim AS runner
