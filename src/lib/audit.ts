@@ -25,7 +25,14 @@ export type AuditEventType =
   | "DATA_ENTRY_DELETED"
   | "PASSWORD_CREATED"
   | "PASSWORD_UPDATED"
-  | "PASSWORD_DELETED";
+  | "PASSWORD_DELETED"
+  | "ENV_CONFIG_CREATED"
+  | "ENV_CONFIG_DELETED"
+  | "INCIDENT_CREATED"
+  | "INCIDENT_DELETED"
+  | "RUNBOOK_CREATED"
+  | "RUNBOOK_UPDATED"
+  | "RUNBOOK_DELETED";
 
 export async function recordAuditEvent(
   eventType: AuditEventType,

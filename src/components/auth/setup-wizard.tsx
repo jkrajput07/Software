@@ -480,6 +480,34 @@ export function SetupWizard() {
                 {loading ? "Verifying TOTP..." : "Verify & Generate Recovery Codes"}
                 <ArrowRight className="h-4 w-4" />
               </button>
+
+              <button
+                type="button"
+                disabled={loading}
+                onClick={async () => {
+                  setError(null);
+                  setLoading(true);
+                  try {
+                    const res = await fetch("/api/auth/setup/verify-totp", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ skipTotp: true }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                      setError(data.error || "Failed to skip TOTP.");
+                      return;
+                    }
+                    setRecoveryCodes(data.recoveryCodes);
+                    setStep(3);
+                  } finally {
+                    setLoading(false);
+                  }
+                }}
+                className="w-full rounded-lg border border-zinc-200 px-4 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100"
+              >
+                Skip TOTP for now (Local / Clock Mismatch)
+              </button>
             </form>
           )}
 

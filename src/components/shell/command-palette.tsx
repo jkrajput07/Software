@@ -3,16 +3,22 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Activity,
   ArrowRight,
+  BookOpen,
   Database,
+  FileCode2,
   Globe,
+  HardDrive,
   KeyRound,
   Lock,
   Moon,
   Package,
   PanelLeft,
+  Receipt,
   Search,
   Sun,
+  Terminal,
 } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
@@ -40,6 +46,12 @@ const ENTITY_ICONS = {
   software: Package,
   data_entry: Database,
   password: KeyRound,
+  env_config: FileCode2,
+  incident: Activity,
+  runbook: BookOpen,
+  ssh_vpn: Terminal,
+  license: Receipt,
+  hardware: HardDrive,
 };
 
 export function CommandPalette({

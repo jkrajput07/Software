@@ -1,14 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
 import { like, or } from "drizzle-orm";
 import { getDb } from "@/db";
-import { dataEntries, passwords, software, websites } from "@/db/schema";
+import {
+  dataEntries,
+  envConfigs,
+  hardwareAssets,
+  incidentLogs,
+  licenses,
+  passwords,
+  runbooks,
+  software,
+  sshVpnProfiles,
+  websites,
+} from "@/db/schema";
 import { getCurrentSessionState } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export interface GlobalSearchResult {
   id: string;
-  entityType: "website" | "software" | "data_entry" | "password";
+  entityType:
+    | "website"
+    | "software"
+    | "data_entry"
+    | "password"
+    | "env_config"
+    | "incident"
+    | "runbook"
+    | "ssh_vpn"
+    | "license"
+    | "hardware";
   title: string;
   subtitle: string;
   href: string;
@@ -32,7 +53,18 @@ export async function GET(req: NextRequest) {
   const db = getDb();
 
   // Only indexed non-secret metadata columns are searched — encrypted secrets stay at rest.
-  const [siteRows, swRows, entryRows, pwRows] = await Promise.all([
+  const [
+    siteRows,
+    swRows,
+    entryRows,
+    pwRows,
+    envRows,
+    incRows,
+    rbRows,
+    sshRows,
+    licRows,
+    hwRows,
+  ] = await Promise.all([
     db
       .select({
         id: websites.id,
@@ -110,6 +142,100 @@ export async function GET(req: NextRequest) {
         ),
       )
       .limit(6),
+    db
+      .select({
+        id: envConfigs.id,
+        filename: envConfigs.filename,
+        environment: envConfigs.environment,
+        entityName: envConfigs.entityName,
+        version: envConfigs.version,
+      })
+      .from(envConfigs)
+      .where(
+        or(
+          like(envConfigs.filename, pattern),
+          like(envConfigs.entityName, pattern),
+          like(envConfigs.notes, pattern),
+        ),
+      )
+      .limit(6),
+    db
+      .select({
+        id: incidentLogs.id,
+        title: incidentLogs.title,
+        severity: incidentLogs.severity,
+        category: incidentLogs.category,
+        entityName: incidentLogs.entityName,
+      })
+      .from(incidentLogs)
+      .where(
+        or(
+          like(incidentLogs.title, pattern),
+          like(incidentLogs.entityName, pattern),
+          like(incidentLogs.notes, pattern),
+        ),
+      )
+      .limit(6),
+    db
+      .select({
+        id: runbooks.id,
+        title: runbooks.title,
+        category: runbooks.category,
+        severity: runbooks.severity,
+        summary: runbooks.summary,
+      })
+      .from(runbooks)
+      .where(
+        or(
+          like(runbooks.title, pattern),
+          like(runbooks.summary, pattern),
+          like(runbooks.tags, pattern),
+        ),
+      )
+      .limit(6),
+    db
+      .select({
+        id: sshVpnProfiles.id,
+        name: sshVpnProfiles.name,
+        host: sshVpnProfiles.host,
+        profileType: sshVpnProfiles.profileType,
+      })
+      .from(sshVpnProfiles)
+      .where(
+        or(
+          like(sshVpnProfiles.name, pattern),
+          like(sshVpnProfiles.host, pattern),
+        ),
+      )
+      .limit(6),
+    db
+      .select({
+        id: licenses.id,
+        name: licenses.name,
+        vendor: licenses.vendor,
+        billingCycle: licenses.billingCycle,
+      })
+      .from(licenses)
+      .where(
+        or(like(licenses.name, pattern), like(licenses.vendor, pattern)),
+      )
+      .limit(6),
+    db
+      .select({
+        id: hardwareAssets.id,
+        name: hardwareAssets.name,
+        ipAddress: hardwareAssets.ipAddress,
+        assetType: hardwareAssets.assetType,
+      })
+      .from(hardwareAssets)
+      .where(
+        or(
+          like(hardwareAssets.name, pattern),
+          like(hardwareAssets.ipAddress, pattern),
+          like(hardwareAssets.location, pattern),
+        ),
+      )
+      .limit(6),
   ]);
 
   const results: GlobalSearchResult[] = [
@@ -152,6 +278,48 @@ export async function GET(req: NextRequest) {
       title: r.title,
       subtitle: `${r.category.replace("_", " ").toUpperCase()}${r.url ? ` • ${r.url}` : ""} • AES-256 Encrypted`,
       href: `/passwords?select=${r.id}`,
+    })),
+    ...envRows.map((r) => ({
+      id: r.id,
+      entityType: "env_config" as const,
+      title: `${r.filename} (v${r.version})`,
+      subtitle: `${r.environment.toUpperCase()}${r.entityName ? ` • ${r.entityName}` : ""} • AES-256 Encrypted`,
+      href: `/env-vault`,
+    })),
+    ...incRows.map((r) => ({
+      id: r.id,
+      entityType: "incident" as const,
+      title: r.title,
+      subtitle: `${r.severity.toUpperCase()} • ${r.category.replace("_", " ")}${r.entityName ? ` • ${r.entityName}` : ""}`,
+      href: `/incidents`,
+    })),
+    ...rbRows.map((r) => ({
+      id: r.id,
+      entityType: "runbook" as const,
+      title: r.title,
+      subtitle: `${r.severity.toUpperCase()} • ${r.category.toUpperCase()}${r.summary ? ` • ${r.summary}` : ""}`,
+      href: `/runbooks`,
+    })),
+    ...sshRows.map((r) => ({
+      id: r.id,
+      entityType: "ssh_vpn" as const,
+      title: r.name,
+      subtitle: `${r.profileType.toUpperCase()} • ${r.host} • AES-256 Encrypted`,
+      href: `/ssh-vpn`,
+    })),
+    ...licRows.map((r) => ({
+      id: r.id,
+      entityType: "license" as const,
+      title: r.name,
+      subtitle: `${r.vendor || "Subscription"} • ${r.billingCycle.toUpperCase()}`,
+      href: `/licenses`,
+    })),
+    ...hwRows.map((r) => ({
+      id: r.id,
+      entityType: "hardware" as const,
+      title: r.name,
+      subtitle: `${r.assetType.toUpperCase()}${r.ipAddress ? ` • ${r.ipAddress}` : ""}`,
+      href: `/hardware`,
     })),
   ];
 

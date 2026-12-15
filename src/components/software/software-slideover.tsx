@@ -9,6 +9,7 @@ import {
   Database,
   Edit3,
   ExternalLink,
+  FileCode2,
   GitBranch,
   HardDrive,
   Layers,
@@ -21,6 +22,8 @@ import {
   Webhook,
   X,
 } from "lucide-react";
+import { EntityEnvVaultPanel } from "@/components/env-vault/entity-env-vault-panel";
+import { EntityIncidentTimeline } from "@/components/incidents/entity-incident-timeline";
 import type { SoftwareDetailDTO } from "@/lib/software-types";
 import type { WebsiteCustomFieldType } from "@/lib/website-types";
 import { cn, formatRelativeTime } from "@/lib/utils";
@@ -38,7 +41,7 @@ interface SoftwareSlideoverProps {
   onRefresh: (id: string) => Promise<void>;
 }
 
-type TabKey = "overview" | "build" | "connections" | "custom";
+type TabKey = "overview" | "build" | "connections" | "env" | "incidents" | "custom";
 
 export function SoftwareSlideover({
   item,
@@ -166,6 +169,8 @@ export function SoftwareSlideover({
     { id: "overview", label: "Server & Stack", icon: Server },
     { id: "build", label: "Build & Health", icon: Terminal },
     { id: "connections", label: "DB, APIs, Mail & Git", icon: Database },
+    { id: "env", label: ".env Vault", icon: FileCode2 },
+    { id: "incidents", label: "Incidents", icon: Activity },
     {
       id: "custom",
       label: "Custom Fields",
@@ -294,7 +299,7 @@ export function SoftwareSlideover({
 
         {/* Tabs */}
         {item && !loading && (
-          <div className="flex items-center gap-1 border-b border-zinc-200 px-6 pt-2 dark:border-white/[0.08]">
+          <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-200 px-6 pt-2 dark:border-white/[0.08]">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -767,6 +772,22 @@ export function SoftwareSlideover({
                     </div>
                   </form>
                 </div>
+              )}
+
+              {tab === "env" && (
+                <EntityEnvVaultPanel
+                  entityType="software"
+                  entityId={item.id}
+                  entityName={item.name}
+                />
+              )}
+
+              {tab === "incidents" && (
+                <EntityIncidentTimeline
+                  entityType="software"
+                  entityId={item.id}
+                  entityName={item.name}
+                />
               )}
             </div>
           )}

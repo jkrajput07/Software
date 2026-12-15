@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -14,6 +14,7 @@ import {
   HardDrive,
   KeyRound,
   Lock,
+  Network,
   Package,
   Shield,
   ShieldCheck,
@@ -22,6 +23,8 @@ import {
 import { cn, formatRelativeTime } from "@/lib/utils";
 import type { AuditLogRow } from "@/db/schema";
 import type { ExpirySummary } from "@/lib/expiry";
+import type { HealthPingResult } from "@/lib/health-ping";
+import type { PasswordHealthReport } from "@/lib/password-health";
 
 interface DashboardViewProps {
   workspaceName: string;
@@ -102,6 +105,82 @@ export function DashboardView({
   const [autoLock, setAutoLock] = useState(security.autoLockMinutes);
   const [savingTimeout, setSavingTimeout] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  // Phase B: On-demand Live Health Ping & Password Health
+  const [pinging, setPinging] = useState(false);
+  const [pingSummary, setPingSummary] = useState<{
+    total: number;
+    online: number;
+    unreachable: number;
+    results: HealthPingResult[];
+  } | null>(null);
+  const [pwHealth, setPwHealth] = useState<PasswordHealthReport | null>(null);
+  const [licenseSummary, setLicenseSummary] = useState<{
+    total: number;
+    expiringSoon: number;
+    expired: number;
+  } | null>(null);
+  const [backupNotice, setBackupNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/passwords/health")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.health) setPwHealth(json.health as PasswordHealthReport);
+      })
+      .catch(() => {});
+    fetch("/api/licenses")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.summary) setLicenseSummary(json.summary);
+      })
+      .catch(() => {});
+  }, []);
+
+  async function handleRestoreBackup(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBackupNotice("Restoring encrypted backup...");
+    try {
+      const text = await file.text();
+      const res = await fetch("/api/backup/restore", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: text,
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setBackupNotice("Backup restored cleanly. Reloading...");
+        setTimeout(() => window.location.reload(), 1200);
+      } else {
+        setBackupNotice(json.error || "Restore failed");
+      }
+    } catch {
+      setBackupNotice("Restore failed");
+    }
+  }
+
+  async function handleCheckLiveStatus() {
+    setPinging(true);
+    try {
+      const res = await fetch("/api/health-ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scope: "all" }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setPingSummary({
+          total: json.summary.total,
+          online: json.summary.online,
+          unreachable: json.summary.unreachable,
+          results: json.results ?? [],
+        });
+      }
+    } finally {
+      setPinging(false);
+    }
+  }
 
   async function handleTimeoutChange(minutes: number) {
     setSavingTimeout(true);
@@ -244,6 +323,152 @@ export function DashboardView({
           </span>
         </div>
       </div>
+
+      {/* Phase B: Live Health Ping, Password Health & Dependency Map */}
+      <section aria-label="IT Operations Controls" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {/* Offline / LAN Health Ping */}
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Activity className="h-4 w-4 text-emerald-500" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+                Offline / LAN Health Ping
+              </h3>
+            </div>
+            <button
+              type="button"
+              disabled={pinging}
+              onClick={() => void handleCheckLiveStatus()}
+              className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950"
+            >
+              {pinging ? "Checking..." : "Check Live Status"}
+            </button>
+          </div>
+          {pingSummary ? (
+            <div className="mt-3 space-y-2">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  {pingSummary.online} Online
+                </span>
+                <span className="rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+                  {pingSummary.unreachable} Unreachable
+                </span>
+              </div>
+              {pingSummary.results.slice(0, 3).map((r) => (
+                <div
+                  key={`${r.kind}-${r.id}`}
+                  className="flex items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-400"
+                >
+                  <span className="truncate">{r.name}</span>
+                  <span
+                    className={cn(
+                      "shrink-0 font-mono font-semibold",
+                      r.online ? "text-emerald-500" : "text-rose-400",
+                    )}
+                  >
+                    {r.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+              Run an on-demand HTTP &amp; TCP ping across all live websites and local/company server IPs.
+            </p>
+          )}
+        </div>
+
+        {/* Password Health & Secret Rotation */}
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Shield className="h-4 w-4 text-indigo-500" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+                Password Health &amp; Rotation
+              </h3>
+            </div>
+            <Link
+              href="/passwords"
+              className="inline-flex items-center gap-0.5 text-[11px] font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              Open Vault
+              <ArrowUpRight className="h-3 w-3" />
+            </Link>
+          </div>
+          {pwHealth ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono font-semibold text-indigo-700 dark:text-indigo-300">
+                Score {pwHealth.overallScore}%
+              </span>
+              {pwHealth.weakCount > 0 && (
+                <span className="rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-medium text-rose-700 dark:text-rose-300">
+                  {pwHealth.weakCount} Weak
+                </span>
+              )}
+              {pwHealth.duplicateItemsCount > 0 && (
+                <span className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
+                  {pwHealth.duplicateItemsCount} Reused
+                </span>
+              )}
+              {pwHealth.rotationDue90Count + pwHealth.rotationOverdue180Count > 0 ? (
+                <span className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
+                  {pwHealth.rotationOverdue180Count} &gt;180d · {pwHealth.rotationDue90Count} &gt;90d
+                </span>
+              ) : (
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-700 dark:text-emerald-300">
+                  Rotations Up to Date
+                </span>
+              )}
+            </div>
+          ) : (
+            <p className="mt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+              Analyzing password strength, duplicate secrets, and 90/180-day rotation schedules...
+            </p>
+          )}
+        </div>
+
+        {/* Dependency Map, License Renewals & Encrypted Backup */}
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href="/dependencies"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-700 hover:text-indigo-500 dark:text-zinc-200"
+            >
+              <Network className="h-4 w-4 text-sky-500" />
+              Dependencies &amp; Vault Backup
+            </Link>
+            {licenseSummary && (licenseSummary.expiringSoon > 0 || licenseSummary.expired > 0) && (
+              <Link
+                href="/licenses"
+                className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-300"
+              >
+                {licenseSummary.expired + licenseSummary.expiringSoon} License Renewal
+                {licenseSummary.expired + licenseSummary.expiringSoon === 1 ? "" : "s"}
+              </Link>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/api/backup/export"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+            >
+              Export .enc Backup
+            </a>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-200">
+              Restore .enc
+              <input
+                type="file"
+                accept=".enc,.json"
+                className="hidden"
+                onChange={(e) => void handleRestoreBackup(e)}
+              />
+            </label>
+          </div>
+          {backupNotice && (
+            <p className="text-[11px] text-indigo-500">{backupNotice}</p>
+          )}
+        </div>
+      </section>
 
       {/* KPI Summary Cards */}
       <section aria-label="KPI Summary">

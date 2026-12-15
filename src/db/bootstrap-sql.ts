@@ -123,8 +123,6 @@ CREATE TABLE IF NOT EXISTS software (
 CREATE INDEX IF NOT EXISTS software_name_idx ON software (name);
 CREATE INDEX IF NOT EXISTS software_status_idx ON software (status);
 CREATE INDEX IF NOT EXISTS software_vendor_idx ON software (vendor);
-CREATE INDEX IF NOT EXISTS software_hosting_idx ON software (hosting);
-CREATE INDEX IF NOT EXISTS software_health_idx ON software (server_health_status);
 
 CREATE TABLE IF NOT EXISTS data_entries (
   id TEXT PRIMARY KEY NOT NULL,
@@ -149,9 +147,6 @@ CREATE TABLE IF NOT EXISTS data_entries (
 CREATE INDEX IF NOT EXISTS data_entries_title_idx ON data_entries (title);
 CREATE INDEX IF NOT EXISTS data_entries_type_idx ON data_entries (entry_type);
 CREATE INDEX IF NOT EXISTS data_entries_status_idx ON data_entries (status);
-CREATE INDEX IF NOT EXISTS data_entries_website_idx ON data_entries (website_id);
-CREATE INDEX IF NOT EXISTS data_entries_category_idx ON data_entries (entry_category);
-CREATE INDEX IF NOT EXISTS data_entries_date_idx ON data_entries (entry_date);
 
 CREATE TABLE IF NOT EXISTS passwords (
   id TEXT PRIMARY KEY NOT NULL,
@@ -190,4 +185,142 @@ CREATE TABLE IF NOT EXISTS custom_fields (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS custom_fields_entity_idx ON custom_fields (entity_type, entity_id);
+
+CREATE TABLE IF NOT EXISTS env_configs (
+  id TEXT PRIMARY KEY NOT NULL,
+  entity_type TEXT NOT NULL DEFAULT 'standalone',
+  entity_id TEXT,
+  entity_name TEXT,
+  filename TEXT NOT NULL,
+  file_format TEXT NOT NULL DEFAULT 'env',
+  environment TEXT NOT NULL DEFAULT 'production',
+  version INTEGER NOT NULL DEFAULT 1,
+  is_latest INTEGER NOT NULL DEFAULT 1,
+  content_enc TEXT NOT NULL,
+  notes TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS env_configs_entity_idx ON env_configs (entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS env_configs_filename_idx ON env_configs (filename);
+CREATE INDEX IF NOT EXISTS env_configs_latest_idx ON env_configs (is_latest);
+
+CREATE TABLE IF NOT EXISTS incident_logs (
+  id TEXT PRIMARY KEY NOT NULL,
+  entity_type TEXT NOT NULL DEFAULT 'global',
+  entity_id TEXT,
+  entity_name TEXT,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'maintenance',
+  severity TEXT NOT NULL DEFAULT 'info',
+  status TEXT NOT NULL DEFAULT 'resolved',
+  occurred_at INTEGER NOT NULL,
+  resolved_at INTEGER,
+  notes TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS incident_logs_entity_idx ON incident_logs (entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS incident_logs_occurred_idx ON incident_logs (occurred_at);
+CREATE INDEX IF NOT EXISTS incident_logs_severity_idx ON incident_logs (severity);
+CREATE INDEX IF NOT EXISTS incident_logs_category_idx ON incident_logs (category);
+
+CREATE TABLE IF NOT EXISTS runbooks (
+  id TEXT PRIMARY KEY NOT NULL,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'recovery',
+  severity TEXT NOT NULL DEFAULT 'routine',
+  summary TEXT,
+  steps_markdown TEXT NOT NULL DEFAULT '',
+  commands_json TEXT NOT NULL DEFAULT '[]',
+  tags TEXT NOT NULL DEFAULT '[]',
+  website_id TEXT REFERENCES websites(id) ON DELETE SET NULL,
+  software_id TEXT REFERENCES software(id) ON DELETE SET NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS runbooks_title_idx ON runbooks (title);
+CREATE INDEX IF NOT EXISTS runbooks_category_idx ON runbooks (category);
+CREATE INDEX IF NOT EXISTS runbooks_severity_idx ON runbooks (severity);
+
+CREATE TABLE IF NOT EXISTS ssh_vpn_profiles (
+  id TEXT PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  profile_type TEXT NOT NULL DEFAULT 'ssh',
+  host TEXT NOT NULL,
+  port INTEGER NOT NULL DEFAULT 22,
+  username_enc TEXT,
+  auth_type TEXT NOT NULL DEFAULT 'key',
+  private_key_enc TEXT,
+  passphrase_enc TEXT,
+  vpn_config_enc TEXT,
+  jump_host TEXT,
+  notes_enc TEXT,
+  website_id TEXT REFERENCES websites(id) ON DELETE SET NULL,
+  software_id TEXT REFERENCES software(id) ON DELETE SET NULL,
+  tags TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ssh_vpn_profiles_name_idx ON ssh_vpn_profiles (name);
+CREATE INDEX IF NOT EXISTS ssh_vpn_profiles_type_idx ON ssh_vpn_profiles (profile_type);
+
+CREATE TABLE IF NOT EXISTS licenses (
+  id TEXT PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  vendor TEXT,
+  license_key_enc TEXT,
+  seats_total INTEGER NOT NULL DEFAULT 1,
+  seats_used INTEGER NOT NULL DEFAULT 0,
+  cost_cents INTEGER,
+  billing_cycle TEXT NOT NULL DEFAULT 'annual',
+  expires_at INTEGER,
+  status TEXT NOT NULL DEFAULT 'active',
+  software_id TEXT REFERENCES software(id) ON DELETE SET NULL,
+  notes_enc TEXT,
+  tags TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS licenses_name_idx ON licenses (name);
+CREATE INDEX IF NOT EXISTS licenses_status_idx ON licenses (status);
+CREATE INDEX IF NOT EXISTS licenses_expires_idx ON licenses (expires_at);
+
+CREATE TABLE IF NOT EXISTS hardware_assets (
+  id TEXT PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  asset_tag TEXT,
+  asset_type TEXT NOT NULL DEFAULT 'server',
+  serial_number TEXT,
+  manufacturer TEXT,
+  model TEXT,
+  ip_address TEXT,
+  location TEXT,
+  assigned_to TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  warranty_expires_at INTEGER,
+  specs_json TEXT,
+  notes_enc TEXT,
+  tags TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS hardware_assets_name_idx ON hardware_assets (name);
+CREATE INDEX IF NOT EXISTS hardware_assets_type_idx ON hardware_assets (asset_type);
+CREATE INDEX IF NOT EXISTS hardware_assets_status_idx ON hardware_assets (status);
+
+CREATE TABLE IF NOT EXISTS dependencies (
+  id TEXT PRIMARY KEY NOT NULL,
+  source_type TEXT NOT NULL,
+  source_id TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  dependency_type TEXT NOT NULL DEFAULT 'other',
+  criticality TEXT NOT NULL DEFAULT 'medium',
+  notes TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS dependencies_source_idx ON dependencies (source_type, source_id);
+CREATE INDEX IF NOT EXISTS dependencies_target_idx ON dependencies (target_type, target_id);
 `;

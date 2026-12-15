@@ -6,7 +6,11 @@ export type VaultEntityTable =
   | "software"
   | "data_entries"
   | "passwords"
-  | "custom_fields";
+  | "custom_fields"
+  | "env_configs"
+  | "ssh_vpn_profiles"
+  | "licenses"
+  | "hardware_assets";
 
 export function buildFieldAad(
   table: VaultEntityTable,

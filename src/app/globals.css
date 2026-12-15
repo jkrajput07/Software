@@ -19,6 +19,9 @@
   --text-primary: #09090b;
   --text-secondary: #52525b;
   --text-muted: #71717a;
+  --accent: #4f46e5;
+  --surface: #fafafa;
+  --surface-elevated: #ffffff;
 }
 
 .dark {
@@ -31,6 +34,9 @@
   --text-primary: #fafafa;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
+  --accent: #6366f1;
+  --surface: #09090b;
+  --surface-elevated: #111113;
 }
 
 html,

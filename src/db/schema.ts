@@ -310,6 +310,281 @@ export const customFields = sqliteTable(
   ],
 );
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Addon Phase A — IT Ops Tables (0003_it_ops_addons)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const envConfigs = sqliteTable(
+  "env_configs",
+  {
+    id: text("id").primaryKey(),
+    entityType: text("entity_type", {
+      enum: ["website", "software", "standalone"],
+    })
+      .notNull()
+      .default("standalone"),
+    entityId: text("entity_id"),
+    entityName: text("entity_name"),
+    filename: text("filename").notNull(),
+    fileFormat: text("file_format", {
+      enum: ["env", "json", "nginx", "yaml", "ini", "other"],
+    })
+      .notNull()
+      .default("env"),
+    environment: text("environment", {
+      enum: ["production", "staging", "development", "local"],
+    })
+      .notNull()
+      .default("production"),
+    version: integer("version").notNull().default(1),
+    isLatest: integer("is_latest", { mode: "boolean" }).notNull().default(true),
+    contentEnc: text("content_enc").notNull(),
+    notes: text("notes"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("env_configs_entity_idx").on(table.entityType, table.entityId),
+    index("env_configs_filename_idx").on(table.filename),
+    index("env_configs_latest_idx").on(table.isLatest),
+  ],
+);
+
+export const incidentLogs = sqliteTable(
+  "incident_logs",
+  {
+    id: text("id").primaryKey(),
+    entityType: text("entity_type", {
+      enum: ["website", "software", "global"],
+    })
+      .notNull()
+      .default("global"),
+    entityId: text("entity_id"),
+    entityName: text("entity_name"),
+    title: text("title").notNull(),
+    category: text("category", {
+      enum: [
+        "maintenance",
+        "ssl_renewal",
+        "bug_fix",
+        "outage",
+        "deployment",
+        "security",
+        "other",
+      ],
+    })
+      .notNull()
+      .default("maintenance"),
+    severity: text("severity", {
+      enum: ["info", "low", "medium", "high", "critical"],
+    })
+      .notNull()
+      .default("info"),
+    status: text("status", {
+      enum: ["open", "investigating", "resolved"],
+    })
+      .notNull()
+      .default("resolved"),
+    occurredAt: integer("occurred_at").notNull(),
+    resolvedAt: integer("resolved_at"),
+    notes: text("notes"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("incident_logs_entity_idx").on(table.entityType, table.entityId),
+    index("incident_logs_occurred_idx").on(table.occurredAt),
+    index("incident_logs_severity_idx").on(table.severity),
+    index("incident_logs_category_idx").on(table.category),
+  ],
+);
+
+export const runbooks = sqliteTable(
+  "runbooks",
+  {
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    category: text("category", {
+      enum: [
+        "recovery",
+        "deployment",
+        "database",
+        "networking",
+        "security",
+        "incident",
+        "other",
+      ],
+    })
+      .notNull()
+      .default("recovery"),
+    severity: text("severity", {
+      enum: ["routine", "urgent", "emergency"],
+    })
+      .notNull()
+      .default("routine"),
+    summary: text("summary"),
+    stepsMarkdown: text("steps_markdown").notNull().default(""),
+    commandsJson: text("commands_json").notNull().default("[]"),
+    tags: text("tags").notNull().default("[]"),
+    websiteId: text("website_id").references(() => websites.id, {
+      onDelete: "set null",
+    }),
+    softwareId: text("software_id").references(() => software.id, {
+      onDelete: "set null",
+    }),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("runbooks_title_idx").on(table.title),
+    index("runbooks_category_idx").on(table.category),
+    index("runbooks_severity_idx").on(table.severity),
+  ],
+);
+
+export const sshVpnProfiles = sqliteTable(
+  "ssh_vpn_profiles",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    profileType: text("profile_type", {
+      enum: ["ssh", "wireguard", "openvpn", "tailscale", "bastion", "other"],
+    })
+      .notNull()
+      .default("ssh"),
+    host: text("host").notNull(),
+    port: integer("port").notNull().default(22),
+    usernameEnc: text("username_enc"),
+    authType: text("auth_type", {
+      enum: ["key", "password", "agent", "config_file"],
+    })
+      .notNull()
+      .default("key"),
+    privateKeyEnc: text("private_key_enc"),
+    passphraseEnc: text("passphrase_enc"),
+    vpnConfigEnc: text("vpn_config_enc"),
+    jumpHost: text("jump_host"),
+    notesEnc: text("notes_enc"),
+    websiteId: text("website_id").references(() => websites.id, {
+      onDelete: "set null",
+    }),
+    softwareId: text("software_id").references(() => software.id, {
+      onDelete: "set null",
+    }),
+    tags: text("tags").notNull().default("[]"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("ssh_vpn_profiles_name_idx").on(table.name),
+    index("ssh_vpn_profiles_type_idx").on(table.profileType),
+  ],
+);
+
+export const licenses = sqliteTable(
+  "licenses",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    vendor: text("vendor"),
+    licenseKeyEnc: text("license_key_enc"),
+    seatsTotal: integer("seats_total").notNull().default(1),
+    seatsUsed: integer("seats_used").notNull().default(0),
+    costCents: integer("cost_cents"),
+    billingCycle: text("billing_cycle", {
+      enum: ["monthly", "annual", "one_time", "free"],
+    })
+      .notNull()
+      .default("annual"),
+    expiresAt: integer("expires_at"),
+    status: text("status", {
+      enum: ["active", "expiring_soon", "expired", "revoked"],
+    })
+      .notNull()
+      .default("active"),
+    softwareId: text("software_id").references(() => software.id, {
+      onDelete: "set null",
+    }),
+    notesEnc: text("notes_enc"),
+    tags: text("tags").notNull().default("[]"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("licenses_name_idx").on(table.name),
+    index("licenses_status_idx").on(table.status),
+    index("licenses_expires_idx").on(table.expiresAt),
+  ],
+);
+
+export const hardwareAssets = sqliteTable(
+  "hardware_assets",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    assetTag: text("asset_tag"),
+    assetType: text("asset_type", {
+      enum: ["server", "workstation", "laptop", "router", "switch", "nas", "other"],
+    })
+      .notNull()
+      .default("server"),
+    serialNumber: text("serial_number"),
+    manufacturer: text("manufacturer"),
+    model: text("model"),
+    ipAddress: text("ip_address"),
+    location: text("location"),
+    assignedTo: text("assigned_to"),
+    status: text("status", {
+      enum: ["active", "maintenance", "spare", "retired"],
+    })
+      .notNull()
+      .default("active"),
+    warrantyExpiresAt: integer("warranty_expires_at"),
+    specsJson: text("specs_json"),
+    notesEnc: text("notes_enc"),
+    tags: text("tags").notNull().default("[]"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("hardware_assets_name_idx").on(table.name),
+    index("hardware_assets_type_idx").on(table.assetType),
+    index("hardware_assets_status_idx").on(table.status),
+  ],
+);
+
+export const dependencies = sqliteTable(
+  "dependencies",
+  {
+    id: text("id").primaryKey(),
+    sourceType: text("source_type", {
+      enum: ["website", "software", "hardware"],
+    }).notNull(),
+    sourceId: text("source_id").notNull(),
+    targetType: text("target_type", {
+      enum: ["website", "software", "hardware", "external"],
+    }).notNull(),
+    targetId: text("target_id").notNull(),
+    dependencyType: text("dependency_type", {
+      enum: ["hosts", "calls_api", "database", "dns", "auth", "storage", "other"],
+    })
+      .notNull()
+      .default("other"),
+    criticality: text("criticality", {
+      enum: ["low", "medium", "high", "critical"],
+    })
+      .notNull()
+      .default("medium"),
+    notes: text("notes"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("dependencies_source_idx").on(table.sourceType, table.sourceId),
+    index("dependencies_target_idx").on(table.targetType, table.targetId),
+  ],
+);
+
 export type VaultConfigRow = typeof vaultConfig.$inferSelect;
 export type RecoveryCodeRow = typeof recoveryCodes.$inferSelect;
 export type SessionRow = typeof sessions.$inferSelect;
@@ -319,3 +594,10 @@ export type SoftwareRow = typeof software.$inferSelect;
 export type DataEntryRow = typeof dataEntries.$inferSelect;
 export type PasswordRow = typeof passwords.$inferSelect;
 export type CustomFieldRow = typeof customFields.$inferSelect;
+export type EnvConfigRow = typeof envConfigs.$inferSelect;
+export type IncidentLogRow = typeof incidentLogs.$inferSelect;
+export type RunbookRow = typeof runbooks.$inferSelect;
+export type SshVpnProfileRow = typeof sshVpnProfiles.$inferSelect;
+export type LicenseRow = typeof licenses.$inferSelect;
+export type HardwareAssetRow = typeof hardwareAssets.$inferSelect;
+export type DependencyRow = typeof dependencies.$inferSelect;

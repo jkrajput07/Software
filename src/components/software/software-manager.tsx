@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Activity,
   AlertTriangle,
   Check,
   Copy,
@@ -16,6 +17,7 @@ import {
   Terminal,
   Trash2,
 } from "lucide-react";
+import type { HealthPingResult } from "@/lib/health-ping";
 import type { ListSoftwareResult } from "@/lib/software-service";
 import type {
   SoftwareDetailDTO,
@@ -55,6 +57,33 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<SoftwareDetailDTO | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [pinging, setPinging] = useState(false);
+  const [liveStatusMap, setLiveStatusMap] = useState<Record<string, HealthPingResult>>({});
+
+  async function handleCheckLiveStatus() {
+    setPinging(true);
+    try {
+      const res = await fetch("/api/health-ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scope: "software" }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          results: HealthPingResult[];
+          summary: { online: number; unreachable: number };
+        };
+        const next: Record<string, HealthPingResult> = {};
+        for (const r of json.results) next[r.id] = r;
+        setLiveStatusMap(next);
+        showToast(
+          `Live check complete: ${json.summary.online} online, ${json.summary.unreachable} unreachable.`,
+        );
+      }
+    } finally {
+      setPinging(false);
+    }
+  }
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -219,6 +248,15 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
           )}
           <button
             type="button"
+            disabled={pinging}
+            onClick={() => void handleCheckLiveStatus()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-100 dark:hover:bg-white/[0.1]"
+          >
+            <Activity className={cn("h-3.5 w-3.5 text-emerald-500", pinging && "animate-pulse")} />
+            {pinging ? "Checking..." : "Check Live Status"}
+          </button>
+          <button
+            type="button"
             data-testid="add-software-btn"
             onClick={() => {
               setEditingItem(null);
@@ -379,7 +417,22 @@ export function SoftwareManager({ initialData }: SoftwareManagerProps) {
                     </td>
 
                     <td className="px-4 py-3.5">
-                      <ServerHealthBadge health={item.serverHealthStatus} />
+                      <div className="flex flex-col items-start gap-1">
+                        <ServerHealthBadge health={item.serverHealthStatus} />
+                        {liveStatusMap[item.id] && (
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                              liveStatusMap[item.id].online
+                                ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                                : "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300",
+                            )}
+                            title={`${liveStatusMap[item.id].latencyMs}ms`}
+                          >
+                            {liveStatusMap[item.id].label}
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     <td

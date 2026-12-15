@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import type { ListPasswordsResult } from "@/lib/password-service";
+import type { PasswordHealthReport } from "@/lib/password-health";
 import {
   emptyPasswordForm,
   PASSWORD_CATEGORIES,
@@ -80,6 +81,19 @@ export function PasswordVaultManager({
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [health, setHealth] = useState<PasswordHealthReport | null>(null);
+
+  const loadHealth = useCallback(async () => {
+    const res = await fetch("/api/passwords/health");
+    if (res.ok) {
+      const json = (await res.json()) as { health: PasswordHealthReport };
+      setHealth(json.health);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadHealth();
+  }, [loadHealth]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -94,6 +108,7 @@ export function PasswordVaultManager({
     }
     if (res.ok) {
       setData((await res.json()) as ListPasswordsResult);
+      void loadHealth();
     }
   }, [router]);
 
@@ -168,8 +183,11 @@ export function PasswordVaultManager({
     const json = (await res.json()) as { password: PasswordDetailDTO };
     await navigator.clipboard.writeText(json.password.secret);
     setCopiedId(item.id);
-    showToast(`Copied secret for "${item.title}" to clipboard.`);
+    showToast(`Copied secret for "${item.title}" (auto-clears in 30s).`);
     setTimeout(() => setCopiedId(null), 1800);
+    setTimeout(() => {
+      navigator.clipboard.writeText("").catch(() => {});
+    }, 30000);
   }
 
   async function handleToggleFavorite(id: string) {
@@ -306,6 +324,79 @@ export function PasswordVaultManager({
           Add Password
         </button>
       </div>
+
+      {/* Password Health & Secret Rotation Summary */}
+      {health && health.total > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              Vault Health Score
+            </p>
+            <p className="mt-1 font-mono text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+              {health.overallScore}%
+            </p>
+            <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+              {health.strongCount} strong · {health.fairCount} fair
+            </p>
+          </div>
+          <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              Weak Passwords
+            </p>
+            <p
+              className={cn(
+                "mt-1 font-mono text-xl font-semibold",
+                health.weakCount > 0
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-emerald-600 dark:text-emerald-400",
+              )}
+            >
+              {health.weakCount}
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              {health.weakCount > 0 ? "Needs stronger entropy" : "All meet baseline"}
+            </p>
+          </div>
+          <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              Duplicate Secrets
+            </p>
+            <p
+              className={cn(
+                "mt-1 font-mono text-xl font-semibold",
+                health.duplicateItemsCount > 0
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-emerald-600 dark:text-emerald-400",
+              )}
+            >
+              {health.duplicateItemsCount}
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              {health.duplicateGroupsCount} reused group{health.duplicateGroupsCount === 1 ? "" : "s"}
+            </p>
+          </div>
+          <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              Rotation Reminders
+            </p>
+            <p
+              className={cn(
+                "mt-1 font-mono text-xl font-semibold",
+                health.rotationOverdue180Count > 0
+                  ? "text-rose-600 dark:text-rose-400"
+                  : health.rotationDue90Count > 0
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-emerald-600 dark:text-emerald-400",
+              )}
+            >
+              {health.rotationDue90Count + health.rotationOverdue180Count}
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              {health.rotationOverdue180Count} &gt;180d · {health.rotationDue90Count} &gt;90d
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Filters & Search */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

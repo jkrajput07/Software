@@ -342,7 +342,8 @@ export async function initVaultSetup(params: {
 
 export async function completeVaultSetup(params: {
   sessionToken: string;
-  totpCode: string;
+  totpCode?: string;
+  skipTotp?: boolean;
   nowMs?: number;
 }): Promise<
   | { ok: true; recoveryCodes: string[]; workspaceName: string; autoLockMinutes: number }
@@ -374,24 +375,28 @@ export async function completeVaultSetup(params: {
     return { ok: false, error: "Vault key not found in session. Please restart Step 1." };
   }
 
-  const secretBase32 = decryptField(
-    vault.totpSecretEnc,
-    dek,
-    "vault_config",
-    1,
-    "totpSecretEnc",
-  );
-  if (!secretBase32) {
-    return { ok: false, error: "Unable to decrypt TOTP configuration." };
-  }
+  let matchedStep: number | null = null;
+  if (!params.skipTotp) {
+    const secretBase32 = decryptField(
+      vault.totpSecretEnc,
+      dek,
+      "vault_config",
+      1,
+      "totpSecretEnc",
+    );
+    if (!secretBase32) {
+      return { ok: false, error: "Unable to decrypt TOTP configuration." };
+    }
 
-  const verification = verifyTotpCode(secretBase32, params.totpCode, null, now);
-  if (!verification.valid) {
-    await recordAuditEvent("MFA_FAILED", { stage: "setup" });
-    return {
-      ok: false,
-      error: "Invalid 6-digit authenticator code. Check your device clock and try again.",
-    };
+    const verification = verifyTotpCode(secretBase32, params.totpCode ?? "", null, now);
+    if (!verification.valid) {
+      await recordAuditEvent("MFA_FAILED", { stage: "setup" });
+      return {
+        ok: false,
+        error: "Invalid 6-digit authenticator code. Check your device clock and try again.",
+      };
+    }
+    matchedStep = verification.matchedStep ?? null;
   }
 
   const plainCodes = generateRecoveryCodes(10);
@@ -408,9 +413,9 @@ export async function completeVaultSetup(params: {
   await db
     .update(vaultConfig)
     .set({
-      totpEnabled: true,
-      totpVerifiedAt: now,
-      lastTotpStep: verification.matchedStep ?? null,
+      totpEnabled: !params.skipTotp,
+      totpVerifiedAt: params.skipTotp ? null : now,
+      lastTotpStep: matchedStep,
       setupCompleted: true,
       updatedAt: now,
     })
@@ -444,7 +449,13 @@ export async function loginWithMasterPassword(params: {
   userAgent?: string | null;
   nowMs?: number;
 }): Promise<
-  | { ok: true; sessionToken: string; sessionId: string; workspaceName: string }
+  | {
+      ok: true;
+      sessionToken: string;
+      sessionId: string;
+      workspaceName: string;
+      requiresMfa: boolean;
+    }
   | { ok: false; error: string; status: number }
 > {
   const rateCheck = checkRateLimit();
@@ -491,12 +502,14 @@ export async function loginWithMasterPassword(params: {
   const sessionId = crypto.randomUUID();
   const sessionToken = generateSessionToken();
 
+  const requiresMfa = Boolean(vault.totpEnabled);
+
   await db.insert(sessions).values({
     id: sessionId,
     tokenHash: sha256Hex(sessionToken),
-    status: "pending_mfa",
+    status: requiresMfa ? "pending_mfa" : "active",
     lastActivityAt: now,
-    expiresAt: now + PENDING_MFA_TTL_MS,
+    expiresAt: now + (requiresMfa ? PENDING_MFA_TTL_MS : ABSOLUTE_SESSION_TTL_MS),
     lockedAt: null,
     userAgent: params.userAgent ?? null,
     createdAt: now,
@@ -513,6 +526,7 @@ export async function loginWithMasterPassword(params: {
     sessionToken,
     sessionId,
     workspaceName: vault.workspaceName,
+    requiresMfa,
   };
 }
 

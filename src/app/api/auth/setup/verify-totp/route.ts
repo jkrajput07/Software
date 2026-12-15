@@ -7,7 +7,8 @@ import {
 } from "@/lib/session";
 
 const verifySetupSchema = z.object({
-  totpCode: z.string().trim().min(6).max(8),
+  totpCode: z.string().trim().min(6).max(8).optional(),
+  skipTotp: z.boolean().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const parsed = verifySetupSchema.safeParse(body);
-    if (!parsed.success) {
+    if (!parsed.success || (!parsed.data.skipTotp && !parsed.data.totpCode)) {
       return NextResponse.json(
         { error: "Enter a valid 6-digit TOTP code." },
         { status: 400 },
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
     const result = await completeVaultSetup({
       sessionToken: token,
       totpCode: parsed.data.totpCode,
+      skipTotp: parsed.data.skipTotp,
     });
 
     if (!result.ok) {

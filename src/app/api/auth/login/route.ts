@@ -26,11 +26,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
 
-    await setSessionCookie(result.sessionToken, 300);
+    await setSessionCookie(result.sessionToken, result.requiresMfa ? 300 : 43200);
 
     return NextResponse.json({
       ok: true,
-      requiresMfa: true,
+      requiresMfa: result.requiresMfa,
       workspaceName: result.workspaceName,
     });
   } catch (err) {

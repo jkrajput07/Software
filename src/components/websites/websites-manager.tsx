@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Activity,
   AlertOctagon,
   AlertTriangle,
   Cloud,
@@ -16,6 +17,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import type { HealthPingResult } from "@/lib/health-ping";
 import type { ListWebsitesResult } from "@/lib/websites-service";
 import type {
   WebsiteDetailDTO,
@@ -58,6 +60,33 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
     useState<WebsiteDetailDTO | null>(null);
 
   const [toast, setToast] = useState<string | null>(null);
+  const [pinging, setPinging] = useState(false);
+  const [liveStatusMap, setLiveStatusMap] = useState<Record<string, HealthPingResult>>({});
+
+  async function handleCheckLiveStatus() {
+    setPinging(true);
+    try {
+      const res = await fetch("/api/health-ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scope: "websites" }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          results: HealthPingResult[];
+          summary: { online: number; unreachable: number };
+        };
+        const next: Record<string, HealthPingResult> = {};
+        for (const r of json.results) next[r.id] = r;
+        setLiveStatusMap(next);
+        showToast(
+          `Live check complete: ${json.summary.online} online, ${json.summary.unreachable} unreachable.`,
+        );
+      }
+    } finally {
+      setPinging(false);
+    }
+  }
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -236,6 +265,16 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
 
           <button
             type="button"
+            disabled={pinging}
+            onClick={() => void handleCheckLiveStatus()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-100 dark:hover:bg-white/[0.1]"
+          >
+            <Activity className={cn("h-3.5 w-3.5 text-emerald-500", pinging && "animate-pulse")} />
+            {pinging ? "Checking..." : "Check Live Status"}
+          </button>
+
+          <button
+            type="button"
             data-testid="add-website-btn"
             onClick={() => {
               setEditingWebsite(null);
@@ -400,7 +439,22 @@ export function WebsitesManager({ initialData }: WebsitesManagerProps) {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <WebsiteStatusBadge status={site.status} />
+                        <div className="flex flex-col items-start gap-1">
+                          <WebsiteStatusBadge status={site.status} />
+                          {liveStatusMap[site.id] && (
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                                liveStatusMap[site.id].online
+                                  ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                                  : "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300",
+                              )}
+                              title={`${liveStatusMap[site.id].latencyMs}ms`}
+                            >
+                              {liveStatusMap[site.id].label}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-4 py-3.5">

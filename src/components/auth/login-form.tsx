@@ -57,6 +57,11 @@ export function LoginForm({ workspaceName, initialPendingMfa }: LoginFormProps) 
         return;
       }
       setMasterPassword("");
+      if (data.requiresMfa === false) {
+        router.push("/");
+        router.refresh();
+        return;
+      }
       setMfaCode("");
       setStage("mfa");
     } catch {
