@@ -92,6 +92,8 @@ describe("Addon Phase B — Dependency Map, Health Ping & Password Health", () =
     const addr = server.address();
     const port = typeof addr === "object" && addr ? addr.port : 0;
 
+    const prevAllowPrivate = process.env.OPSVAULT_ALLOW_PRIVATE_HEALTH_PING;
+    process.env.OPSVAULT_ALLOW_PRIVATE_HEALTH_PING = "true";
     try {
       const httpRes = await pingHttp(`http://127.0.0.1:${port}/`);
       expect(httpRes.online).toBe(true);
@@ -102,6 +104,8 @@ describe("Addon Phase B — Dependency Map, Health Ping & Password Health", () =
       expect(tcpRes.online).toBe(true);
       expect(tcpRes.label).toBe(`Online (TCP:${port})`);
     } finally {
+      if (prevAllowPrivate === undefined) delete process.env.OPSVAULT_ALLOW_PRIVATE_HEALTH_PING;
+      else process.env.OPSVAULT_ALLOW_PRIVATE_HEALTH_PING = prevAllowPrivate;
       server.close();
     }
   });

@@ -28,11 +28,12 @@ ENV PORT=3100
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm install --no-save tsx
 
-COPY --from=builder /app/.next-prod ./.next-prod
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.ts ./next.config.ts
-COPY --from=builder /app/src/db ./src/db
+COPY --from=builder --chown=node:node /app/.next-prod ./.next-prod
+COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/next.config.ts ./next.config.ts
+COPY --from=builder --chown=node:node /app/src/db ./src/db
 
+USER node
 EXPOSE 3100
 
 CMD ["sh", "-c", "npx tsx src/db/migrate.ts && npx next start -H 0.0.0.0 -p ${PORT:-3100}"]

@@ -864,9 +864,9 @@ export async function changeMasterPassword(params: {
       };
     }
 
-    const newSalt = generateSalt();
-    const saltB64 = newSalt.toString("base64");
-    const newMasterKey = deriveMasterKey(params.newPassword, newSalt, DEFAULT_KDF_PARAMS);
+    // Preserve vault.kdfSalt so existing HMAC-SHA256 recovery codes remain valid.
+    const existingSalt = Buffer.from(vault.kdfSalt, "base64");
+    const newMasterKey = deriveMasterKey(params.newPassword, existingSalt, DEFAULT_KDF_PARAMS);
     const { authVerifier, kek: newKek } = deriveSubkeys(newMasterKey);
     let newWrappedDek: string;
     try {
@@ -882,7 +882,7 @@ export async function changeMasterPassword(params: {
         .update(vaultConfig)
         .set({
           passwordHash: authVerifier,
-          kdfSalt: saltB64,
+          kdfSalt: vault.kdfSalt,
           kdfParams: JSON.stringify(DEFAULT_KDF_PARAMS),
           wrappedDek: newWrappedDek,
           totpEnabled: true,
@@ -934,6 +934,7 @@ export async function clearSessionCookie(): Promise<void> {
   cookieStore.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "strict",
+    secure: process.env.OPSVAULT_HTTPS === "true",
     path: "/",
     maxAge: 0,
   });

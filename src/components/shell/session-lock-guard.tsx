@@ -76,6 +76,38 @@ export function SessionLockGuard({
     router.refresh();
   }, [router]);
 
+  const checkServerStatus = useCallback(async () => {
+    if (lockingRef.current) return;
+    lastHeartbeatRef.current = Date.now();
+    try {
+      const res = await fetch("/api/auth/status", { method: "GET" });
+      if (res.status === 401) {
+        lockingRef.current = true;
+        try {
+          window.localStorage.removeItem(SESSION_EXPIRES_AT_KEY);
+        } catch {
+          // ignore
+        }
+        router.push("/login?reason=locked");
+        router.refresh();
+        return;
+      }
+      const data = await res.json().catch(() => null);
+      if (data && data.authenticated === false) {
+        lockingRef.current = true;
+        try {
+          window.localStorage.removeItem(SESSION_EXPIRES_AT_KEY);
+        } catch {
+          // ignore
+        }
+        router.push("/login?reason=locked");
+        router.refresh();
+      }
+    } catch {
+      // keep local timer running
+    }
+  }, [router]);
+
   const sendHeartbeat = useCallback(async () => {
     if (lockingRef.current) return;
     lastHeartbeatRef.current = Date.now();
@@ -174,7 +206,7 @@ export function SessionLockGuard({
         void triggerAutoLock();
       } else {
         if (now - lastHeartbeatRef.current >= 60_000) {
-          void sendHeartbeat();
+          void checkServerStatus();
         }
         if (remainingSec <= 60) {
           setWarningSeconds(remainingSec);
@@ -189,7 +221,7 @@ export function SessionLockGuard({
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.clearInterval(tick);
     };
-  }, [onRemainingSecondsChange, triggerAutoLock, sendHeartbeat, router]);
+  }, [onRemainingSecondsChange, triggerAutoLock, checkServerStatus, router]);
 
   if (warningSeconds === null) return null;
 
@@ -204,7 +236,7 @@ export function SessionLockGuard({
           Auto-locking vault in {formatCountdown(warningSeconds)}
         </p>
         <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-          Move cursor or click below to keep session unlocked.
+          Click below to extend your session before it locks.
         </p>
       </div>
       <button

@@ -3,6 +3,7 @@ services:
     name: eagle-eye-vault
     runtime: docker
     plan: free
+    healthCheckPath: /api/auth/status
     envVars:
       - key: DATABASE_URL
         sync: false

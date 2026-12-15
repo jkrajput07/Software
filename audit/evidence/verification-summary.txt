@@ -1,0 +1,27 @@
+Eagle Eye Audit — Sanitized Evidence Summary (2026-12-15)
+Base Commit: 731cdc73698a469d0af425b05eac16458d17532a
+
+1. TypeScript Strict Check:
+   Command: npx tsc --noEmit
+   Result: EXIT 0 (0 errors)
+
+2. Python Worker Syntax & Driver Check:
+   Command: python -m py_compile src/db/worker.py
+   Driver: pgAdmin Python psycopg 3.3.4
+   Result: EXIT 0
+
+3. PostgreSQL 18.4 Integration & Security Regression Suite:
+   Command: npm run test:pg (against isolated opsvault_test / vault_integration schema)
+   Result: Test Files 12 passed (12) | Tests 32 passed (32) | EXIT 0
+
+4. Production Next.js Build:
+   Command: npm run build
+   Result: Compiled successfully, 12/12 static pages generated, 36 API routes built | EXIT 0
+
+5. Dependency Audit:
+   Command: npm audit --omit=dev
+   Result: 3 vulnerabilities (1 moderate, 2 high: postcss via next@15.5.x, zod@3.24.2 — both require breaking major upgrades)
+
+6. Docker Daemon Check:
+   Command: docker info --format "{{.ServerVersion}}"
+   Result: BLOCKED (docker_engine pipe not found — Docker Desktop not running)
